@@ -8,11 +8,14 @@ import {
 } from "obsidian";
 import { Entry, folders, id } from "./model";
 import { validDay } from "./calendar";
-const strings = (v: unknown) =>
+const strings = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === "string" && x.length > 0);
-export function valid(e: Entry): boolean {
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+export function valid(e: unknown): e is Entry {
   if (
-    !e ||
+    !record(e) ||
     e.schema !== 1 ||
     typeof e.id !== "string" ||
     !e.id ||
@@ -27,6 +30,8 @@ export function valid(e: Entry): boolean {
     return (
       typeof e.archived === "boolean" &&
       typeof e.avatar === "string" &&
+      typeof e.color === "string" &&
+      typeof e.birth === "string" &&
       /^#[a-f0-9]{6}$/i.test(e.color) &&
       (e.birth === "" || validDay(e.birth))
     );
@@ -39,7 +44,12 @@ export function valid(e: Entry): boolean {
     !strings(e.files) ||
     typeof e.initiator !== "string" ||
     typeof e.category !== "string" ||
-    !(e.minutes === null || (Number.isSafeInteger(e.minutes) && e.minutes > 0))
+    !(
+      e.minutes === null ||
+      (typeof e.minutes === "number" &&
+        Number.isSafeInteger(e.minutes) &&
+        e.minutes > 0)
+    )
   )
     return false;
   if (e.kind === "event")
@@ -52,6 +62,7 @@ export function valid(e: Entry): boolean {
       typeof e.keep === "boolean" &&
       typeof e.voided === "boolean" &&
       typeof e.plan === "string" &&
+      typeof e.cycle === "number" &&
       Number.isInteger(e.cycle) &&
       e.cycle >= 0
     );
@@ -59,15 +70,19 @@ export function valid(e: Entry): boolean {
     e.kind === "plan" &&
     strings(e.explicit) &&
     typeof e.self === "boolean" &&
+    typeof e.state === "string" &&
+    typeof e.wish === "string" &&
     ["open", "paused", "ended"].includes(e.state) &&
     (e.wish === "" || validDay(e.wish)) &&
     typeof e.place === "string" &&
     typeof e.time === "string" &&
     (e.repeat === null ||
-      (!!e.repeat &&
+      (record(e.repeat) &&
         (e.repeat.unit === "completion"
           ? e.repeat.every === undefined
-          : Number.isSafeInteger(e.repeat.every) &&
+          : typeof e.repeat.every === "number" &&
+            typeof e.repeat.unit === "string" &&
+            Number.isSafeInteger(e.repeat.every) &&
             e.repeat.every >= 1 &&
             e.repeat.every <= 999 &&
             ["day", "week", "month"].includes(e.repeat.unit))))
@@ -81,7 +96,7 @@ export function rootPath(s: string) {
       .split("/")
       .some(
         (part) =>
-          !part.trim() || part.startsWith(".") || /[<>:"|?*#\[\]]/.test(part),
+          !part.trim() || part.startsWith(".") || /[<>:"|?*#[\]]/.test(part),
       )
   )
     throw Error("path");
@@ -90,7 +105,9 @@ export function rootPath(s: string) {
 export function decode(raw: string): Entry {
   const m = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)([\s\S]*)$/.exec(raw);
   if (!m) throw Error("invalid");
-  const e = { ...parseYaml(m[1]), note: m[2] };
+  const header: unknown = parseYaml(m[1]);
+  if (!record(header)) throw Error("invalid");
+  const e: unknown = { ...header, note: m[2] };
   if (!valid(e)) throw Error("invalid");
   return e;
 }
@@ -117,12 +134,14 @@ export class Store {
       index = new Map<string, FileState>(),
       issues: string[] = [],
       duplicates = new Set<string>();
-    const paths = new Set(
-      Object.values(folders).map((f) => this.root + "/" + f),
-    );
-    const list = this.vault
-      .getMarkdownFiles()
-      .filter((f) => paths.has(f.parent?.path ?? ""));
+    const list: TFile[] = [];
+    for (const name of Object.values(folders)) {
+      const dir = this.vault.getFolderByPath(this.root + "/" + name);
+      for (const child of dir?.children ?? []) {
+        if (child instanceof TFile && child.extension.toLowerCase() === "md")
+          list.push(child);
+      }
+    }
     for (const file of list) {
       if (this.revision !== revision) return;
       try {

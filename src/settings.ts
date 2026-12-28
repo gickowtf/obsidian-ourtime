@@ -1,6 +1,11 @@
-import { Notice, PluginSettingTab } from "obsidian";
+import {
+  Notice,
+  PluginSettingTab,
+  requireApiVersion,
+  type SettingDefinitionItem,
+} from "obsidian";
 import type OurTime from "./main";
-import { tabs, Page } from "./locale";
+import { tabs, Page, defaults, readOptions } from "./locale";
 import { rootPath } from "./vault";
 import { active, Person, base, idea, journal } from "./model";
 import { day, stamp, shift } from "./calendar";
@@ -21,11 +26,120 @@ export class Preferences extends PluginSettingTab {
   constructor(public p: OurTime) {
     super(p.app, p);
   }
+
+  // Obsidian before 1.13 uses display(). Newer hosts render the definitions.
   display() {
+    this.renderLegacy();
+  }
+  private renderLegacy() {
     this.containerEl.replaceChildren();
     settings(this.p, box(this.containerEl, "ot ot-settings"), () =>
-      this.display(),
+      this.renderLegacy(),
     );
+  }
+  refresh() {
+    if (requireApiVersion("1.13.0")) this.update();
+    else if (this.containerEl?.isConnected) this.renderLegacy();
+  }
+
+  getSettingDefinitions(): SettingDefinitionItem[] {
+    const { p } = this;
+    const t = p.t;
+    const people: Options = [["", t("none")], ...choices(active(p.db))];
+    const weights: Options = Array.from({ length: 6 }, (_, n) => [
+      String(n),
+      String(n),
+    ]);
+    const dropdown = (
+      name: string,
+      key: keyof typeof defaults,
+      entries: Options,
+    ): SettingDefinitionItem => ({
+      name,
+      control: { type: "dropdown", key, options: Object.fromEntries(entries) },
+    });
+    const items: SettingDefinitionItem[] = [
+      dropdown(t("language"), "lang", [
+        ["de", "Deutsch"],
+        ["en", "English"],
+      ]),
+      {
+        name: t("path"),
+        desc: t("pathHelp"),
+        // Change folders only after an explicit save, never while typing.
+        render: (setting) => {
+          let value = p.cfg.root;
+          setting.addText((field) =>
+            field.setValue(value).onChange((next) => {
+              value = next;
+            }),
+          );
+          setting.addButton((b) =>
+            b.setButtonText(t("save")).onClick(async () => {
+              let root;
+              try {
+                root = rootPath(value);
+              } catch {
+                new Notice(t("pathError"));
+                return;
+              }
+              await p.configure({ ...p.cfg, root });
+              this.refresh();
+            }),
+          );
+        },
+      },
+      dropdown(
+        t("home"),
+        "home",
+        tabs.map((k) => [k, t(k)]),
+      ),
+      dropdown(t("defaultInit"), "initiator", people),
+      { name: t("defaults"), control: { type: "toggle", key: "self" } },
+      dropdown(t("me"), "me", people),
+      dropdown(t("start"), "start", [
+        ["1", t("mon")],
+        ["0", t("sun")],
+      ]),
+      dropdown(t("period"), "period", [
+        ["week", t("weekNow")],
+        ["month", t("monthNow")],
+        ["all", t("allTime")],
+      ]),
+      { name: t("recommend"), control: { type: "toggle", key: "recommend" } },
+      dropdown(t("age"), "age", weights),
+      dropdown(t("gap"), "gap", weights),
+      { name: t("newCat"), action: () => profile(p, "category") },
+    ];
+    for (const cat of p.db)
+      if (cat.kind === "category")
+        items.push({
+          name: cat.title + (cat.archived ? " · " + t("archived") : ""),
+          action: () => profile(p, "category", cat),
+        });
+    if (!p.db.length)
+      items.push({
+        name: t("demo"),
+        action: () => confirm(p, t("demoConfirm"), () => seed(p)),
+      });
+    return items;
+  }
+  getControlValue(key: string): unknown {
+    if (!Object.prototype.hasOwnProperty.call(defaults, key)) return undefined;
+    const value = this.p.cfg[key as keyof typeof defaults];
+    return typeof value === "number" ? String(value) : value;
+  }
+  async setControlValue(key: string, value: unknown) {
+    if (key === "root" || !Object.prototype.hasOwnProperty.call(defaults, key))
+      return;
+    if (
+      typeof defaults[key as keyof typeof defaults] === "number" &&
+      typeof value === "string"
+    )
+      value = Number(value);
+    const cfg = readOptions({ ...this.p.cfg, [key]: value });
+    await this.p.configure(cfg);
+    if (key === "lang") this.refresh();
   }
 }
 export function settings(p: OurTime, root: HTMLElement, after?: () => void) {

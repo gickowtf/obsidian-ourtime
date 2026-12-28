@@ -21,6 +21,7 @@ export class Notice {
 export class Plugin {
   constructor(app) {
     this.app = app;
+    this.manifest = { name: "ourTime" };
     this.commands = {};
   }
   async loadData() {
@@ -42,7 +43,11 @@ export class Plugin {
   register() {}
   registerDomEvent() {}
 }
+export const requireApiVersion = () => globalThis.modernSettings !== false;
 export class PluginSettingTab {
+  update() {
+    this.items = this.getSettingDefinitions();
+  }
   containerEl = document.createElement("div");
 }
 export class ItemView {
@@ -68,7 +73,25 @@ export class Modal {
     this.modalEl.remove();
   }
 }
+export class TFile {}
+export class TFolder {
+  dir = true;
+  children = [];
+  constructor(path, parent = null) {
+    this.path = path;
+    this.name = path.split("/").pop();
+    this.parent = parent;
+  }
+}
 export class TestVault {
+  root = new TFolder("/");
+  getRoot() {
+    return this.root;
+  }
+  getFolderByPath(path) {
+    const f = this.files.get(path);
+    return f instanceof TFolder ? f : null;
+  }
   files = new Map();
   listeners = {};
   on(k, fn) {
@@ -93,20 +116,27 @@ export class TestVault {
     return f.raw;
   }
   createFolder(path) {
-    this.files.set(path, { dir: true, path });
+    if (!path || path === "/") return this.root;
+    if (this.files.has(path)) return this.files.get(path);
+    const parent = this.createFolder(path.split("/").slice(0, -1).join("/"));
+    const folder = new TFolder(path, parent);
+    this.files.set(path, folder);
+    parent.children.push(folder);
+    return folder;
   }
   create(path, raw) {
     if (this.files.has(path)) throw Error("exists");
     const a = path.split("/"),
       name = a.pop();
-    const f = {
+    const f = Object.assign(new TFile(), {
       path,
       raw,
       stat: { size: raw.byteLength ?? raw.length },
       name,
       extension: name.split(".").pop(),
-      parent: { path: a.join("/"), name: a.at(-1) },
-    };
+      parent: this.createFolder(a.join("/")),
+    });
+    f.parent.children.push(f);
     this.files.set(path, f);
     return f;
   }

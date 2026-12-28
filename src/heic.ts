@@ -59,7 +59,7 @@ async function pixels(data: ArrayBuffer) {
   }
 }
 export async function toJpeg(data: ArrayBuffer): Promise<ArrayBuffer> {
-  const canvas = document.createElement("canvas");
+  const canvas = createEl("canvas");
   let bitmap: ImageBitmap | undefined;
   try {
     if (data.byteLength > 64 * 1024 * 1024) throw Error("photoSize");

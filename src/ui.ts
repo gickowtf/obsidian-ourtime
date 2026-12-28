@@ -1,5 +1,5 @@
 import { heicFile, heicPath } from "./heic";
-import { Modal, setIcon, Notice } from "obsidian";
+import { Modal, setIcon, Notice, TFolder, TFile } from "obsidian";
 import type OurTime from "./main";
 import { Key, Translate } from "./locale";
 import { Entry, Group, Person, unique } from "./model";
@@ -12,10 +12,9 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   cls = "",
   text = "",
 ) {
-  const node = p.ownerDocument.createElement(k);
+  const node = p.createEl(k);
   if (cls) node.className = cls;
   node.textContent = text;
-  p.appendChild(node);
   return node;
 }
 export const box = (p: HTMLElement, cls = "ot-row", text = "") =>
@@ -328,31 +327,72 @@ export function attachments(
     t("choose"),
     () => {
       const d = new Dialog(p, t("choose")),
-        query = input(d.root, t("find")),
+        navigation = box(d.root),
+        query = input(d.root, t("fileFilter")),
         list = box(d.root, "ot-list");
-      const files = p.app.vault
-        .getFiles()
-        .filter((f) =>
-          (single
-            ? /^(png|jpe?g|gif|webp|avif|hei[cf]|bmp)$/i
-            : /^(png|jpe?g|gif|webp|avif|hei[cf]|bmp|pdf)$/i
-          ).test(f.extension),
-        );
+      const vault = p.app.vault;
+      // Open one folder at a time. Never index the user's entire vault.
+      let folder = vault.getFolderByPath(m.store.root + "/Attachments");
+      const supported = single
+        ? /^(png|jpe?g|gif|webp|avif|hei[cf]|bmp)$/i
+        : /^(png|jpe?g|gif|webp|avif|hei[cf]|bmp|pdf)$/i;
+      const enter = (next: TFolder) => {
+        folder = next;
+        query.value = "";
+        show();
+      };
       const show = () => {
         list.replaceChildren();
-        for (const f of files
-          .filter((f) =>
-            f.path.toLowerCase().includes(query.value.toLowerCase()),
+        navigation.replaceChildren();
+        if (folder) sub(navigation, folder.path);
+        const parent = folder?.parent;
+        if (parent)
+          btn(navigation, t("parentDir"), () => enter(parent), "", "arrow-up");
+        if (!folder || parent)
+          btn(
+            navigation,
+            t("browseRoot"),
+            () => enter(vault.getRoot()),
+            "",
+            "folder",
+          );
+        const search = query.value.trim().toLowerCase();
+        const matches = (folder?.children ?? [])
+          .filter(
+            (f) =>
+              f.name.toLowerCase().includes(search) &&
+              (f instanceof TFolder ||
+                (f instanceof TFile && supported.test(f.extension))),
           )
-          .slice(0, 100))
-          btn(list, f.path, () => {
-            d.close();
-            return run(
-              async () => add(await m.store.fromVault(f.path)),
-              heicPath(f.path),
-            );
-          });
-        if (!list.childElementCount) sub(list, t("empty"));
+          .sort(
+            (a, b) =>
+              Number(b instanceof TFolder) - Number(a instanceof TFolder) ||
+              a.name.localeCompare(b.name),
+          );
+        let offset = 0;
+        const more = () => {
+          for (const f of matches.slice(offset, offset + 100)) {
+            if (f instanceof TFolder)
+              btn(list, f.name, () => enter(f), "", "folder");
+            else
+              btn(list, f.path, () => {
+                d.close();
+                return run(
+                  async () => add(await m.store.fromVault(f.path)),
+                  heicPath(f.path),
+                );
+              });
+          }
+          offset += 100;
+          if (matches.length > offset) {
+            const next = btn(list, t("moreRows"), () => {
+              next.remove();
+              more();
+            });
+          }
+        };
+        more();
+        if (!matches.length) sub(list, t("empty"));
       };
       query.oninput = show;
       show();

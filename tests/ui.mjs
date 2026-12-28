@@ -40,6 +40,11 @@ try {
   });
   await page.evaluate(async () => {
     window.notices = [];
+    window.activeDocument = document;
+    window.createEl = (tag) => document.createElement(tag);
+    HTMLElement.prototype.createEl = function (tag) {
+      return this.appendChild(this.ownerDocument.createElement(tag));
+    };
     const app = {
       vault: new host.TestVault(),
       workspace: {
@@ -86,6 +91,29 @@ try {
       ),
     );
   try {
+    const preferences = await page.evaluate(async () => {
+      const prefs = plugin.prefs;
+      window.modernSettings = false;
+      prefs.display();
+      const legacy = prefs.containerEl.querySelectorAll("select").length;
+      window.modernSettings = true;
+      prefs.refresh();
+      const before = prefs.items.map((i) => i.name);
+      await prefs.setControlValue("start", "0");
+      const sunday = plugin.cfg.start;
+      await prefs.setControlValue("start", "1");
+      await prefs.setControlValue("lang", "en");
+      const after = prefs.items.map((i) => i.name);
+      await prefs.setControlValue("lang", "de");
+      return { legacy, before, after, sunday };
+    });
+    assert.ok(preferences.legacy > 0);
+    assert.ok(preferences.before.includes("Sprache"));
+    assert.ok(preferences.after.includes("Language"));
+    assert.equal(preferences.sunday, 0);
+    console.log(
+      "PASS legacy settings, searchable controls, language and numeric options",
+    );
     await tab("Einstellungen");
     await click("Beispiele im leeren Ordner anlegen");
     await save("Bestätigen");
@@ -348,7 +376,12 @@ try {
     await click("Add person");
     await modal().getByLabel("Name", { exact: true }).fill("Aurora");
     await click("From vault", "article");
+    await click("Browse vault", "article");
+    await click("ourTime", "article");
+    await click("Attachments", "article");
+    await modal().getByLabel("Search this folder").fill("Legacy");
     await click("ourTime/Attachments/Legacy.heif", "article");
+    console.log("PASS browsing folders and filtering attachments");
     await pictureCheck(modal().locator("img"));
     await save("Save");
     await pictureCheck(

@@ -1,4 +1,4 @@
-ourTime 0.1.2
+ourTime 0.1.3
 The ourTime application code is MIT licensed. The bundled HEIF decoder
 is separate third-party software under the GNU LGPL version 3.
 

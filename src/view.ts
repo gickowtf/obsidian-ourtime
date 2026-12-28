@@ -57,7 +57,7 @@ export class Board extends ItemView {
     return VIEW;
   }
   getDisplayText() {
-    return "ourTime";
+    return this.p.manifest.name;
   }
   getIcon() {
     return "heart";

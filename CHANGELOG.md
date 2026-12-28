@@ -1,5 +1,13 @@
 # Änderungsprotokoll
 
+## 0.1.3 · 28. Dezember 2026
+
+- Die Mindestversion ist jetzt Obsidian 1.7.2. Ab dieser Version lässt sich das vollständige Laden einer Ansicht mit `await revealLeaf()` abwarten.
+- Ab Obsidian 1.13 sind die Einstellungen durchsuchbar. Das vorhandene Formular bleibt auf älteren Versionen verfügbar.
+- Die Aktualisierung liest nur die fünf Datenordner. Die Dateiauswahl öffnet einzelne Ordner und filtert den aktuellen Ordner.
+- Das Plugin prüft gespeicherte Einstellungen und eingelesene YAML-Daten. Das Datenformat bleibt unverändert.
+- GitHub Actions veröffentlicht die drei Plugin-Dateien mit Herkunftsnachweisen.
+
 ## 0.1.2 · 28. Dezember 2026
 
 - Neue Wiederholungsart „Nach Abschluss“ mit sofortiger Wiederverfügbarkeit und separatem Journaleintrag pro Erlebnis.

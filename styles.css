@@ -1,7 +1,8 @@
+.workspace-leaf-content .view-content.ot-host,
 .ot-host {
   container-type: inline-size;
-  overflow: auto !important;
-  padding: 0 !important;
+  overflow: auto;
+  padding: 0;
   background: var(--background-primary);
 }
 .ot {
@@ -21,8 +22,10 @@
   box-sizing: border-box;
   min-width: 0;
 }
-.ot [hidden] {
-  display: none !important;
+.ot-host .ot [hidden],
+.ot.ot-dialog [hidden],
+.ot.ot-settings [hidden] {
+  display: none;
 }
 .ot-board {
   max-width: 980px;

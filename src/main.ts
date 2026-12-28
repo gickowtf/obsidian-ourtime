@@ -1,6 +1,6 @@
 import { Plugin, Notice } from "obsidian";
 import { Store, rootPath } from "./vault";
-import { defaults, translate } from "./locale";
+import { defaults, translate, readOptions } from "./locale";
 import { Preferences } from "./settings";
 import { form } from "./forms";
 import { Board, VIEW } from "./view";
@@ -37,11 +37,11 @@ export default class OurTime extends Plugin {
   createStore() {
     return new Store(this.app.vault, this.cfg.root, () => {
       this.redraw();
-      if (this.prefs?.containerEl?.isConnected) this.prefs.display();
+      this.prefs?.refresh();
     });
   }
   async onload() {
-    this.cfg = { ...defaults, ...(await this.loadData()) };
+    this.cfg = readOptions(await this.loadData());
     try {
       this.cfg.root = rootPath(this.cfg.root);
     } catch {
@@ -50,7 +50,7 @@ export default class OurTime extends Plugin {
     }
     this.store = this.createStore();
     this.registerView(VIEW, (leaf) => new Board(leaf, this));
-    this.addRibbonIcon("heart", "ourTime", () => this.show());
+    this.addRibbonIcon("heart", this.manifest.name, () => this.show());
     this.addCommand({
       id: "dashboard",
       name: this.t("overviewCmd"),
@@ -107,8 +107,9 @@ export default class OurTime extends Plugin {
         schedule(file.path);
       }),
     );
-    this.registerDomEvent(document, "visibilitychange", () => {
-      if (!document.hidden) void this.store.refresh(true);
+    const doc = activeDocument;
+    this.registerDomEvent(doc, "visibilitychange", () => {
+      if (!doc.hidden) void this.store.refresh(true);
     });
   }
   async show(home = false) {

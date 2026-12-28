@@ -8,7 +8,7 @@ ourTime stores Markdown notes and attachments in your vault. The plugin works of
 
 ## Try it in a test vault
 
-1. Build the plugin using the commands below. Create a folder called `.obsidian/plugins/ourtime/` in a test vault.
+1. Use Obsidian 1.7.2 or later. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/gickowtf/obsidian-ourtime/releases/latest) or build them locally. Create a folder called `.obsidian/plugins/ourtime/` in a test vault.
 2. Copy `main.js`, `manifest.json` and `styles.css` into that folder. Restart Obsidian, enable community plugins and turn on **ourTime**.
 3. Select the heart icon in the ribbon. The interface starts in German. To switch to English, open **Einstellungen** and set **Sprache** to **English**. Reload the plugin once to update command names.
 4. Create a profile in **People**. Alternatively, use **Settings → Create examples in empty folder** to try the sample family. This creates real notes with fictional names.
@@ -24,7 +24,11 @@ Create a chess idea for two people and set it to repeat after completion. When y
 - **History** lets you undo a completion. **Insights** counts shared moments once for the whole family and once per participant in their own view.
 - **Album** collects memories. HEIC and HEIF imports create a local JPEG copy of the primary image. Keep the original for metadata, HDR and motion data.
 
+In Obsidian 1.13 and later, search the app settings for ourTime preferences. Older versions keep the previous settings form.
+
 ## Files and privacy
+
+Refresh reads Markdown directly inside the People, Groups, Categories, Activities and Journal folders under the configured path. **From vault** starts in Attachments. Select **Browse vault** to navigate other folders. Search filters only the current folder.
 
 The default data folder is `ourTime/`. Changing the setting points the plugin at another folder and leaves existing files in place. Anyone who can read the vault can read the notes and photos. Importing an attachment writes a file immediately, even if you cancel the form.
 

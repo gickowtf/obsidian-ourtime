@@ -221,6 +221,9 @@ const words = {
   ],
   unavailable: ["Nicht verfügbar", "Unavailable"],
   find: ["Suchen", "Search"],
+  browseRoot: ["Vault öffnen", "Browse vault"],
+  parentDir: ["Übergeordneter Ordner", "Parent folder"],
+  fileFilter: ["In diesem Ordner suchen", "Search this folder"],
   jointLast: ["Zuletzt gemeinsam", "Last together"],
   selection: ["Auswahl", "Selection"],
   replace: ["Profilbild entfernen", "Remove profile picture"],
@@ -254,3 +257,40 @@ export const defaults = {
   age: 1,
   gap: 2,
 };
+
+// Only import recognized fields. Keep older settings files usable when a field is invalid.
+export function readOptions(value: unknown): typeof defaults {
+  const cfg = { ...defaults };
+  if (!value || typeof value !== "object" || Array.isArray(value)) return cfg;
+  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+    switch (k) {
+      case "lang":
+        if (v === "en" || v === "de") cfg.lang = v;
+        break;
+      case "home":
+        cfg.home = tabs.find((page) => page === v) ?? defaults.home;
+        break;
+      case "period":
+        if (v === "week" || v === "month" || v === "all") cfg.period = v;
+        break;
+      case "root":
+      case "me":
+      case "initiator":
+        if (typeof v === "string") cfg[k] = v;
+        break;
+      case "self":
+      case "recommend":
+        if (typeof v === "boolean") cfg[k] = v;
+        break;
+      case "start":
+        if (v === 0 || v === 1) cfg.start = v;
+        break;
+      case "age":
+      case "gap":
+        if (typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 5)
+          cfg[k] = v;
+        break;
+    }
+  }
+  return cfg;
+}

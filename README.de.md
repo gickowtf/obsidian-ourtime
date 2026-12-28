@@ -14,7 +14,7 @@ Bei „Für fehlende Personen offen lassen“ startet die nächste Runde erst, w
 
 Das Album zeigt das erste Foto vollständig im ursprünglichen Seitenverhältnis. Weitere Bilder werden als vollständige Miniaturen angezeigt. Ein Klick öffnet die Datei.
 
-## Update von 0.1.0 oder 0.1.1
+## Update auf 0.1.3
 
 Deaktiviere ourTime vor dem Austausch. Öffne den vorhandenen Ordner `.obsidian/plugins/ourtime/` und ersetze dort nur `main.js`, `manifest.json` und `styles.css` durch den neuen Build. Behalte deine vorhandene `data.json` und den Datenordner im Vault. Aktiviere das Plugin erneut. Das Datenschema bleibt bei Version 1. Aktualisiere alle Geräte vor der ersten Nutzung der neuen Wiederholungsart. Ältere Versionen erkennen diese Art noch nicht und blenden betroffene Ideen aus.
 
@@ -31,7 +31,7 @@ Der lokale Decoder ist Bestandteil von main.js. Die Lizenz- und Buildhinweise st
 ## Installation zum Ausprobieren
 
 1. Lege in Obsidian einen leeren Test-Vault an. Öffne dessen Verzeichnis im Dateimanager. Auf macOS blendet Cmd + Umschalt + Punkt versteckte Dateien ein.
-2. Baue das Plugin wie unter „Entwicklung“ beschrieben. Kopiere `main.js`, `manifest.json` und `styles.css` nach `.obsidian/plugins/ourtime/`. Direkt unter `.obsidian/plugins/ourtime/` müssen `manifest.json`, `main.js` und `styles.css` liegen. Bei einem eigenen Obsidian-Konfigurationsordner verwende diesen anstelle von `.obsidian`.
+2. Verwende Obsidian ab 1.7.2. Lade die drei Dateien aus dem [aktuellen Release](https://github.com/gickowtf/obsidian-ourtime/releases/latest) herunter oder baue das Plugin wie unter „Entwicklung“ beschrieben. Kopiere `main.js`, `manifest.json` und `styles.css` nach `.obsidian/plugins/ourtime/`. Direkt unter `.obsidian/plugins/ourtime/` müssen `manifest.json`, `main.js` und `styles.css` liegen. Bei einem eigenen Obsidian-Konfigurationsordner verwende diesen anstelle von `.obsidian`.
 3. Starte Obsidian neu. Erlaube Community-Plugins im Test-Vault und aktiviere ourTime unter den Community-Plugins. Diese Anleitung beschreibt die manuelle Installation.
 4. Über das Herz in der Seitenleiste oder den Befehl „ourTime: Übersicht öffnen“ kommst du zum Dashboard. In einem leeren Datenordner kannst du unter Einstellungen Beispieldaten anlegen. Dabei entstehen echte Notizen mit fiktiven Namen. Für den Umstieg auf eigene Daten nutze einen frischen Ordner oder Vault.
 5. Lege unter Personen Profile an. Wähle in den Einstellungen die eigene Person, den Standardinitiator und „Selbst teilnehmen als Standard“. Speichere die Einstellungen. Vergib in Obsidian bei Bedarf Tastenkürzel für „Neue Idee“ und „Erlebnis festhalten“.
@@ -48,7 +48,11 @@ Erstelle die Idee „Steine verzieren“. Schalte die eigene Teilnahme aus, wenn
 - Rückgängig im Verlauf erhält die Datei und nimmt die Durchführung aus der Auswertung. Bei Serien gehe vom jüngsten Abschluss rückwärts vor. Eine weitere Durchführung lässt sich über die erneut offene Idee erfassen.
 - Englisch wird sofort in der Oberfläche aktiv. Obsidian registriert die Namen der Befehle beim Laden des Plugins. Nach einem Sprachwechsel das Plugin für neue Befehlsnamen einmal neu laden.
 
+Ab Obsidian 1.13 findest du die Optionen von ourTime auch über die Einstellungssuche. Ältere Versionen verwenden weiterhin das bisherige Formular.
+
 ## Dateien und Nextcloud
+
+Beim Aktualisieren liest ourTime nur Markdown-Dateien direkt in den Ordnern People, Groups, Categories, Activities und Journal unter dem eingestellten Pfad. „Aus dem Vault“ startet im Ordner Attachments. Über „Vault öffnen“ kannst du zu anderen Ordnern wechseln. Die Suche filtert im jeweils geöffneten Ordner.
 
 Der Datenordner heißt anfangs `ourTime`. Ein Pfadwechsel schaltet die Ansicht um und verschiebt keine Altbestände. Die Unterordner entstehen beim ersten Speichern. Nutze auf allen Geräten denselben relativen Pfad. Synchronisiere den Datenordner einschließlich der Bilder. Installiere das Plugin auf jedem Gerät, wenn dessen Obsidian-Konfiguration separat geführt wird. Sorge dafür, dass die Dateien lokal für Obsidian verfügbar sind. Der Transport durch Nextcloud und die konkrete Einbindung des Vaults in iOS liegen außerhalb des Plugins.
 

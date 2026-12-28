@@ -1,3 +1,4 @@
+import { defaults, readOptions } from "../src/locale";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -258,4 +259,69 @@ test("initial date only applies once, pause/end stay effective", () => {
   assert.throws(() =>
     encode({ ...anytime, repeat: { unit: "completion", every: 1 } } as any),
   );
+});
+test("settings accept known values and discard corrupt or unrelated fields", () => {
+  assert.deepEqual(readOptions(null), defaults);
+  assert.deepEqual(readOptions(["en"]), defaults);
+  assert.deepEqual(
+    readOptions({
+      lang: "en",
+      home: "ideas",
+      age: 0,
+      start: 0,
+      self: false,
+      gap: 100,
+      foreign: "ignore",
+      period: false,
+      me: {},
+    }),
+    { ...defaults, lang: "en", home: "ideas", age: 0, start: 0, self: false },
+  );
+  assert.deepEqual(readOptions({ ...defaults, root: "A/B", gap: 4 }), {
+    ...defaults,
+    root: "A/B",
+    gap: 4,
+  });
+});
+test("reject non-object frontmatter and incompatible field types", () => {
+  for (const header of [
+    "false",
+    "null",
+    "[a,b]",
+    "text",
+    JSON.stringify({ ...plan, wish: [] }),
+    JSON.stringify({ ...plan, repeat: [1] }),
+    JSON.stringify({ ...moment, cycle: "0" }),
+  ])
+    assert.throws(() => decode("---\n" + header + "\n---\nBody"), /invalid/);
+  for (const path of ["bad[name", "bad]name", "a#b"])
+    assert.throws(() => rootPath(path));
+  assert.equal(rootPath("Joint time/Ideas"), "Joint time/Ideas");
+});
+test("refresh only reads Markdown directly inside the five configured folders", async () => {
+  const { vault, store } = setup();
+  vault.create("Notes/private.md", "nothing to read");
+  vault.create("ourTime/Attachments/photo.md", "unrelated");
+  vault.create("ourTime/Activities/Hidden/draft.md", "unrelated");
+  vault.create("ourTime/Activities/file.csv", "unrelated");
+  vault.create("ourTime/Activities/plan.md", encode(plan));
+  vault.getFiles = () => {
+    throw Error("unexpected vault-wide enumeration");
+  };
+  vault.getMarkdownFiles = () => {
+    throw Error("unexpected vault-wide enumeration");
+  };
+  const reads: string[] = [];
+  vault.read = vault.cachedRead = (file: { path: string; raw: string }) => {
+    reads.push(file.path);
+    return file.raw;
+  };
+  await store.refresh();
+  await store.refresh(true);
+  assert.deepEqual(reads, [
+    "ourTime/Activities/plan.md",
+    "ourTime/Activities/plan.md",
+  ]);
+  assert.deepEqual(store.entries, [plan]);
+  assert.deepEqual(store.issues, []);
 });

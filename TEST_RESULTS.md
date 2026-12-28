@@ -1,4 +1,14 @@
-# Prüfbericht für ourTime 0.1.2
+# Prüfbericht für ourTime 0.1.3
+
+## 0.1.3 · 28. Dezember 2026
+
+- Alle 33 automatisierten Tests bestanden. Neue Fälle prüfen beschädigte Einstellungen, fehlerhaftes YAML und das Einlesen der fünf Datenordner ohne vaultweite Dateiliste.
+- TypeScript-Prüfung und Build erfolgreich. Ein zweiter Build erzeugte eine bytegleiche main.js.
+- Die empfohlenen Regeln von eslint-plugin-obsidianmd 0.6.0 fanden keine Fehler oder Warnungen in src, manifest.json, package.json und LICENSE. Auch die Quellcodeprüfung mit Version 0.4.2 lief fehlerfrei.
+- Der Chromium-Test des Plugins im simulierten Obsidian-Host bestand bei 320, 390 und 1160 Pixeln. Er prüft zusätzlich den bisherigen Einstellungsdialog, die neuen durchsuchbaren Optionen, die Sprachumschaltung sowie die Navigation und Filterung im Dateidialog.
+- Die Prüfung des echten Obsidian-Einstellungsdialogs auf verschiedenen Geräten und der externe Community-Scan erfolgen separat. Mindestversion 1.7.2, Datenformat 1.
+
+## Bisheriger Prüfbericht für 0.1.2
 
 ## Automatisierte Prüfung
 
