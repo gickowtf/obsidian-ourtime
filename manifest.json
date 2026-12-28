@@ -1,0 +1,9 @@
+{
+  "id": "ourtime",
+  "name": "ourTime",
+  "version": "0.1.2",
+  "minAppVersion": "1.6.0",
+  "description": "Collect ideas, plan time together and keep a shared journal of family memories offline.",
+  "author": "gickowtf",
+  "isDesktopOnly": false
+}
