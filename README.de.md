@@ -6,6 +6,16 @@
 
 Plane gemeinsame Zeit, sammle Ideen und halte Erinnerungen in deinem Obsidian-Vault fest. Die Oberfläche startet auf Deutsch und kann auf Englisch umgestellt werden. Das Plugin nutzt lokal gespeicherte Dateien. Es gibt keine Konten, Netzwerkanfragen, Telemetrie oder KI.
 
+## Warum diese Idee heute passt
+
+Öffne **Weitere Angaben → Priorität** in der Idee. Zur Wahl stehen 💭 Irgendwann, 🙂 Wäre schön, ❤️ Liegt mir am Herzen und ⭐ Versprochen. Bisherige Ideen starten mit „Wäre schön“. Die Vorschläge zeigen die Priorität, die Wartezeit, das letzte gemeinsame Erlebnis und einen vorhandenen Wunschtermin.
+
+Wähle in den Einstellungen **Meine Person** oder ersatzweise den Standardinitiator. Wenn du selbst mitmachst, zählen für deine Zeit mit einem Kind nur Erlebnisse, bei denen ihr beide dabei wart. Bei mehreren Personen gibt die längste Pause den Ausschlag. Ohne gemeinsame Einträge zeigt die App das ausdrücklich an. Bei Einzelaktivitäten zählen nur allein verbrachte Momente.
+
+Jeder Tag seit dem letzten gemeinsamen Erlebnis zählt standardmäßig vier Punkte. Für jeden Tag seit dem Anlegen oder dem letzten Abschluss der Idee kommt ein Punkt dazu. Beide Gewichte lassen sich von 0 bis 5 einstellen. Obsidian und Home Assistant speichern diese Werte getrennt. Bestehende Einstellungen bleiben erhalten. Ab dem Wunschtermin steigt die Priorität automatisch.
+
+Beim Abschließen einer Idee kannst du einmalig, sofort wieder, in einer Woche, in einem Monat oder ein eigenes Intervall wählen. Bereits gespeicherte Intervalle sind vorausgewählt. Bei Teilabschlüssen entscheidest du erst, wenn die Runde für alle beendet ist.
+
 ## Wiederholen, sobald eine Runde erledigt ist
 
 Öffne eine Idee wie „Schach spielen“ und wähle **Weitere Angaben → Wiederholung → Nach Abschluss**. Speichere die Idee. Nach jeder abgeschlossenen Runde ist sie mit den ursprünglich geplanten Personen erneut verfügbar, auch mehrmals am selben Tag. Jede Partie erhält einen eigenen Eintrag im Verlauf. Die Liste zeigt weiterhin nur eine offene Idee. Über das Pausensymbol kannst du sie vorübergehend ausblenden.
@@ -14,9 +24,9 @@ Bei „Für fehlende Personen offen lassen“ startet die nächste Runde erst, w
 
 Das Album zeigt das erste Foto vollständig im ursprünglichen Seitenverhältnis. Weitere Bilder werden als vollständige Miniaturen angezeigt. Ein Klick öffnet die Datei.
 
-## Update auf 0.1.3
+## Update auf 0.1.4
 
-Deaktiviere ourTime vor dem Austausch. Öffne den vorhandenen Ordner `.obsidian/plugins/ourtime/` und ersetze dort nur `main.js`, `manifest.json` und `styles.css` durch den neuen Build. Behalte deine vorhandene `data.json` und den Datenordner im Vault. Aktiviere das Plugin erneut. Das Datenschema bleibt bei Version 1. Aktualisiere alle Geräte vor der ersten Nutzung der neuen Wiederholungsart. Ältere Versionen erkennen diese Art noch nicht und blenden betroffene Ideen aus.
+Deaktiviere ourTime vor dem Austausch. Öffne den vorhandenen Ordner `.obsidian/plugins/ourtime/` und ersetze dort nur `main.js`, `manifest.json` und `styles.css` durch den neuen Build. Behalte deine vorhandene `data.json` und den Datenordner im Vault. Aktiviere das Plugin erneut. Das Datenschema bleibt bei Version 1. Aktualisiere alle Geräte und gegebenenfalls die Home-Assistant-Integration auf 0.1.1, bevor du beim Abschluss eine Wiederholung änderst. Ältere Versionen verwenden weiterhin das ursprüngliche Intervall der Idee.
 
 ### Fotos vom iPhone
 

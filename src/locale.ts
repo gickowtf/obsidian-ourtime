@@ -1,4 +1,34 @@
 const words = {
+  priority: ["Priorität", "Priority"],
+  someday: ["💭 Irgendwann", "💭 Someday"],
+  nice: ["🙂 Wäre schön", "🙂 Would be nice"],
+  heart: ["❤️ Liegt mir am Herzen", "❤️ Close to my heart"],
+  promised: ["⭐ Versprochen", "⭐ Promised"],
+  again: ["Möchtet ihr das wiederholen?", "Would you like to do this again?"],
+  stopHere: ["Nein, einmaliges Erlebnis", "No, just this once"],
+  nowAgain: ["Ja, direkt wieder vormerken", "Yes, put it back on the list"],
+  weekAgain: ["Ja, in einer Woche", "Yes, in a week"],
+  monthAgain: ["Ja, in einem Monat", "Yes, in a month"],
+  customAgain: ["Individuell …", "Custom …"],
+  openToday: ["Seit heute offen", "Open since today"],
+  openOne: ["Seit einem Tag offen", "Open for one day"],
+  openDays: ["Seit # Tagen offen", "Open for # days"],
+  lastWith: ["Letzte gemeinsame Aktivität mit @", "Last activity with @"],
+  lastSolo: ["Letzte Auszeit für @", "Last solo activity for @"],
+  noJoint: [
+    "Noch kein gemeinsames Erlebnis mit @ erfasst",
+    "No activity with @ logged yet",
+  ],
+  noSolo: [
+    "Noch keine Auszeit für @ erfasst",
+    "No solo activity for @ logged yet",
+  ],
+  todayLower: ["heute", "today"],
+  yesterdayLower: ["gestern", "yesterday"],
+  pastDays: ["vor # Tagen", "# days ago"],
+  inOne: ["morgen", "tomorrow"],
+  inDays: ["in # Tagen", "in # days"],
+  nextDate: ["Nächster Termin", "Next date"],
   convert: ["Als JPEG übernehmen", "Convert to JPEG"],
   converting: [
     "Foto wird lokal in JPEG umgewandelt …",
@@ -66,7 +96,7 @@ const words = {
   minutes: ["Tatsächliche Minuten", "Actual minutes"],
   place: ["Ort", "Place"],
   time: ["Tageszeit", "Time of day"],
-  wish: ["Wunschdatum", "Preferred date"],
+  wish: ["Wunschtermin", "Preferred date"],
   repeat: ["Wiederholung", "Repeat"],
   every: ["Intervall", "Interval"],
   day: ["Tage", "Days"],
@@ -142,8 +172,8 @@ const words = {
   recommend: ["Vorschläge anzeigen", "Show suggestions"],
   age: ["Gewicht für ältere Ideen", "Weight for older ideas"],
   gap: [
-    "Gewicht für länger zurückliegende Erlebnisse",
-    "Weight for time since last moment",
+    "Gewicht für die Zeit seit der letzten gemeinsamen Aktivität",
+    "Weight for time since last shared activity",
   ],
   demo: [
     "Beispiele im leeren Ordner anlegen",
@@ -255,7 +285,7 @@ export const defaults = {
   period: "week",
   recommend: true,
   age: 1,
-  gap: 2,
+  gap: 4,
 };
 
 // Only import recognized fields. Keep older settings files usable when a field is invalid.

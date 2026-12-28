@@ -1,4 +1,12 @@
-# Prüfbericht für ourTime 0.1.3
+# Prüfbericht für ourTime 0.1.4
+
+## 0.1.4 · 28. Dezember 2026
+
+- Alle 37 automatisierten Tests bestanden. Neue Fälle prüfen die gemeinsame Zeit, unterschiedliche Personenkombinationen, Priorität, Wunschtermin, Wiederholung, Teilabschlüsse und Rücknahme.
+- TypeScript, Build und ESLint mit den Obsidian-Regeln liefen fehlerfrei. Zwei Builds erzeugten bytegleiche Plugin-Dateien.
+- Im simulierten Obsidian-Host in Chromium bestanden die Tests für die Oberfläche einschließlich der neuen Prioritätsauswahl, der Vorschlagstexte, der vorausgewählten Wiederholung und eines individuellen Folgeintervalls.
+- Das Plugin las 16 Markdown-Dateien aus dem Test von Home Assistant 0.1.1. Das Modell der Integration las die vom Plugin gespeicherten Dateien und einen zusätzlichen Abschluss mit explizitem Serienende. Diese Tests nutzen einen YAML-Adapter und synthetische Daten.
+- Der externe Community-Scan und Tests in einer produktiven Installation erfolgen separat.
 
 ## 0.1.3 · 28. Dezember 2026
 

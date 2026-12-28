@@ -45,10 +45,14 @@ type Activity = Base & {
   initiator: string;
   minutes: number | null;
 };
+export const priorities = ["someday", "nice", "heart", "promised"] as const;
+export type Priority = (typeof priorities)[number];
 export type Plan = Activity &
   Participation & {
     kind: "plan";
     repeat: Repeat | null;
+    priority?: Priority;
+    repeatFromCycle?: number;
     state: "open" | "paused" | "ended";
     place: string;
     time: string;
@@ -61,6 +65,7 @@ export type Moment = Activity & {
   plan: string;
   cycle: number;
   keep: boolean;
+  nextRepeat?: Repeat | null;
   voided: boolean;
 };
 export type Entry = Plan | Moment | Person | Group | Category;

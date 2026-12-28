@@ -155,6 +155,9 @@ try {
     await tab("Ideen");
     assert.match(await line().innerText(), /Sam, Noa/);
     await line().getByRole("button", { name: "Abschließen" }).click();
+    assert.ok(
+      await modal().getByLabel("Nein, einmaliges Erlebnis").isChecked(),
+    );
     await modal().getByLabel("Notiz").fill("Wind am Strand");
     await save("Abschließen");
     assert.equal(await line().count(), 0);
@@ -174,6 +177,7 @@ try {
     await line().getByRole("button", { name: "Abschließen" }).click();
     await click("Sam", "article");
     await modal().getByLabel("Für fehlende Personen offen lassen").check();
+    assert.ok(await modal().locator(".ot-repeat").isHidden());
     await save("Abschließen");
     assert.doesNotMatch(await line().innerText(), /Noa/);
     assert.match(await line().innerText(), /Sam/);
@@ -185,6 +189,7 @@ try {
     await click("Sam", "article");
     await click("Noa", "article");
     await modal().locator("details summary").first().click();
+    await modal().getByLabel("Priorität").selectOption("heart");
     const repeat = modal().getByLabel("Wiederholung");
     await repeat.selectOption({ label: "Wochen" });
     assert.ok(await modal().getByLabel("Intervall").isVisible());
@@ -196,6 +201,9 @@ try {
       .filter({ hasText: "Schach spielen" });
     for (let i = 1; i <= 2; i++) {
       await ongoing.getByRole("button", { name: "Abschließen" }).click();
+      assert.ok(
+        await modal().getByLabel("Ja, direkt wieder vormerken").isChecked(),
+      );
       await save("Abschließen");
       assert.equal(await ongoing.count(), 1);
       assert.match(await ongoing.innerText(), /Nach Abschluss/);
@@ -220,6 +228,23 @@ try {
     console.log(
       "PASS German repeat selector, two same-day completions, one open idea and two journal entries",
     );
+    await tab("Heute");
+    const recommendation = page
+      .locator(".ot-feature .ot-line")
+      .filter({ hasText: "Schach spielen" });
+    assert.match(await recommendation.innerText(), /Liegt mir am Herzen/);
+    assert.match(await recommendation.innerText(), /Seit heute offen/);
+    await recommendation.getByRole("button", { name: "Abschließen" }).click();
+    await modal().getByLabel("Individuell …").check();
+    await modal().getByLabel("Intervall").fill("2");
+    await modal().getByLabel("Wiederholung").selectOption("week");
+    await checkLayout();
+    await save("Abschließen");
+    assert.equal(await recommendation.count(), 0);
+    await tab("Ideen");
+    assert.match(await ongoing.innerText(), /2 Wochen/);
+    console.log("PASS priority, joint history and custom interval");
+    await tab("Verlauf");
     await click("Erlebnis festhalten");
     await modal().getByLabel("Titel").fill("Tanzen");
     await click("Noa", "article");

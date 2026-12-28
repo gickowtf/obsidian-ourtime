@@ -386,3 +386,19 @@
     padding-top: 13px;
   }
 }
+.ot .ot-repeat {
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+  min-inline-size: 0;
+  padding: 8px 14px;
+  margin: 12px 0;
+}
+.ot .ot-repeat legend {
+  font-weight: 600;
+}
+.ot .ot-reasons {
+  margin-block: 8px;
+  display: grid;
+  gap: 3px;
+  font-size: var(--font-ui-small);
+}

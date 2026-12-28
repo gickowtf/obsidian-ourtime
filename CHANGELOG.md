@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 0.1.4 · 28. Dezember 2026
+
+- Vier Prioritäten und kurze Begründungen zeigen, warum eine Idee heute vorgeschlagen wird.
+- Bei gemeinsamen Ideen zählt die Zeit seit der letzten gemeinsamen Aktivität. Das Alter der Idee beginnt mit jeder neuen Runde von vorn.
+- Im Abschlussdialog lässt sich direkt entscheiden, ob und wann die nächste Runde startet. Die vorige Auswahl bleibt voreingestellt.
+- Für den Austausch mit Home Assistant bitte auch die Integration auf 0.1.1 aktualisieren.
+
 ## 0.1.3 · 28. Dezember 2026
 
 - Die Mindestversion ist jetzt Obsidian 1.7.2. Ab dieser Version lässt sich das vollständige Laden einer Ansicht mit `await revealLeaf()` abwarten.

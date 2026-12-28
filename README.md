@@ -6,6 +6,14 @@ Save a small idea for time together, such as putting stickers on painted stones.
 
 ourTime stores Markdown notes and attachments in your vault. The plugin works offline, with no account, network requests or telemetry. Home Assistant and Nextcloud are optional.
 
+## Why this idea comes up today
+
+Set a priority when adding an idea. Choose Someday, Would be nice, Close to my heart or Promised. Existing ideas default to Would be nice. Suggestions show the age of this round, the last shared activity and the preferred date, if set.
+
+If you take part, only moments with both you and the other participant count toward your shared history. For groups, the longest gap matters. Solo plans use solo moments. Each day apart has a default weight of 4 and each day since creation or the last completed round has a weight of 1. Saved settings take precedence. Configure weights separately in Obsidian and Home Assistant. A preferred date adds a bonus from that day onward.
+
+On completion, keep the current schedule or choose once, immediately, in one week, in one month or a custom interval. The question appears when the last part of a shared round is completed.
+
 ## Try it in a test vault
 
 1. Use Obsidian 1.7.2 or later. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](https://github.com/gickowtf/obsidian-ourtime/releases/latest) or build them locally. Create a folder called `.obsidian/plugins/ourtime/` in a test vault.
@@ -14,7 +22,7 @@ ourTime stores Markdown notes and attachments in your vault. The plugin works of
 4. Create a profile in **People**. Alternatively, use **Settings → Create examples in empty folder** to try the sample family. This creates real notes with fictional names.
 5. Open **New idea**, enter a title and select the people you have in mind. You can also save just the title and decide who will join later.
 
-When updating, disable the plugin and replace only those three files. Keep `data.json` and your journal folder. Upgrade all devices before using the repeat option introduced in 0.1.2.
+When updating, disable the plugin and replace only those three files. Keep `data.json` and your journal folder. Upgrade all devices to 0.1.4 and, if connected, Home Assistant integration to 0.1.1 before changing repeats on completion. Older versions use the original schedule.
 
 ## A round of chess
 

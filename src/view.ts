@@ -4,7 +4,15 @@ import { tabs, Page, Key } from "./locale";
 import { Person, Moment, Plan, active, events } from "./model";
 import { Occurrence, occurrences, ready, undo } from "./activities";
 import { readable, day, range } from "./calendar";
-import { match, Mode, within, suggest, summary, trend } from "./insights";
+import {
+  match,
+  Mode,
+  within,
+  suggest,
+  reasons,
+  summary,
+  trend,
+} from "./insights";
 import {
   Options,
   el,
@@ -329,9 +337,9 @@ export class Board extends ItemView {
           day(),
           this.budget,
           p.cfg,
-          this.focus,
+          p.cfg.me || p.cfg.initiator,
         );
-        this.listPlans(s, rec.slice(0, 3));
+        this.listPlans(s, rec.slice(0, 3), history);
       }
       if (this.perspective) {
         const row = box(main, "ot-row ot-between");
@@ -468,7 +476,7 @@ export class Board extends ItemView {
       this.listPlans(host, items);
     }
   }
-  listPlans(root: HTMLElement, items: Occurrence[]) {
+  listPlans(root: HTMLElement, items: Occurrence[], history?: Moment[]) {
     const { p, t } = this;
     if (!items.length) sub(root, t("empty"));
     for (const o of items.slice(0, this.limit)) {
@@ -488,29 +496,78 @@ export class Board extends ItemView {
           .filter(Boolean)
           .join(" · "),
       );
-      if (a.repeat || o.due)
+      if (history) {
+        const { age, gap, person, solo, due } = reasons(
+          o,
+          history,
+          day(),
+          p.cfg.me || p.cfg.initiator,
+        );
+        const relative = (n: number) =>
+          t(
+            n === 0
+              ? "todayLower"
+              : n === 1
+                ? "yesterdayLower"
+                : n === -1
+                  ? "inOne"
+                  : n > 0
+                    ? "pastDays"
+                    : "inDays",
+          ).replace("#", String(Math.abs(n)));
+        const why = box(info, "ot-reasons");
+        el(why, "div", "", t(a.priority ?? "nice"));
+        sub(
+          why,
+          "📅 " +
+            t(
+              age === 0 ? "openToday" : age === 1 ? "openOne" : "openDays",
+            ).replace("#", String(age)),
+        );
+        if (person)
+          sub(
+            why,
+            "🕒 " +
+              t(
+                gap === null
+                  ? solo
+                    ? "noSolo"
+                    : "noJoint"
+                  : solo
+                    ? "lastSolo"
+                    : "lastWith",
+              ).replace("@", () => p.labelOf(person)) +
+              (gap === null ? "" : " " + relative(gap)),
+          );
+        if (due !== null)
+          sub(
+            why,
+            "📍 " + t(o.cycle ? "nextDate" : "wish") + " " + relative(due),
+          );
+      } else if (a.priority) sub(info, t(a.priority));
+      if (o.repeat || (o.due && !history))
         sub(
           info,
           [
-            a.repeat?.unit === "completion"
+            o.repeat?.unit === "completion"
               ? "↻ " + t("completion")
-              : a.repeat
+              : o.repeat
                 ? "↻ " +
-                  a.repeat.every +
+                  o.repeat.every +
                   " " +
                   t(
-                    a.repeat.every === 1
+                    o.repeat.every === 1
                       ? (
                           {
                             day: "oneDay",
                             week: "oneWeek",
                             month: "oneMonth",
                           } as const
-                        )[a.repeat.unit]
-                      : a.repeat.unit,
+                        )[o.repeat.unit]
+                      : o.repeat.unit,
                   )
                 : "",
-            o.due ? this.fmt(o.due) : "",
+            o.due && !history ? this.fmt(o.due) : "",
           ]
             .filter(Boolean)
             .join(" · "),
@@ -526,7 +583,7 @@ export class Board extends ItemView {
           "check",
         );
       const set = (state: Plan["state"]) => p.store.save({ ...a, state }, a);
-      if (a.repeat && a.state === "open")
+      if (o.repeat && a.state === "open")
         btn(actions, t("pause"), () => set("paused"), "ot-square", "pause");
       if (a.state !== "open")
         btn(actions, t("resume"), () => set("open"), "ot-square", "play");

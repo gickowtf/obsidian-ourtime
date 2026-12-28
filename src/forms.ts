@@ -5,6 +5,9 @@ import {
   Plan,
   Moment,
   Unit,
+  Repeat,
+  priorities,
+  id,
   planned,
   unique,
   initial,
@@ -13,10 +16,12 @@ import {
   members,
   events,
 } from "./model";
+import { Translate } from "./locale";
 import { stamp } from "./calendar";
 import { complete, current, Occurrence } from "./activities";
 import {
   Dialog,
+  el,
   choices,
   box,
   btn,
@@ -31,6 +36,66 @@ import {
   groups,
   attachments,
 } from "./ui";
+function askRepeat(root: HTMLElement, t: Translate, initial: Repeat | null) {
+  const panel = el(root, "fieldset", "ot-repeat");
+  el(panel, "legend", "", t("again"));
+  let choice = !initial
+    ? "none"
+    : initial.unit === "completion"
+      ? "completion"
+      : initial.every === 1 && initial.unit !== "day"
+        ? initial.unit
+        : "custom";
+  const name = id();
+  for (const [key, label] of [
+    ["none", "stopHere"],
+    ["completion", "nowAgain"],
+    ["week", "weekAgain"],
+    ["month", "monthAgain"],
+    ["custom", "customAgain"],
+  ] as const) {
+    const row = el(panel, "label", "ot-check");
+    const radio = el(row, "input");
+    radio.type = "radio";
+    radio.name = name;
+    radio.value = key;
+    radio.checked = key === choice;
+    el(row, "span", "", t(label));
+    radio.onchange = () => {
+      choice = key;
+      custom.hidden = key !== "custom";
+    };
+  }
+  const custom = box(panel);
+  const every = input(
+    custom,
+    t("every"),
+    String(initial?.every ?? 1),
+    "number",
+  );
+  every.max = "999";
+  const unit = select(
+    custom,
+    t("repeat"),
+    [
+      ["day", t("day")],
+      ["week", t("week")],
+      ["month", t("month")],
+    ],
+    initial && initial.unit !== "completion" ? initial.unit : "day",
+  );
+  custom.hidden = choice !== "custom";
+  return {
+    panel,
+    read(): Repeat | null {
+      if (choice === "none") return null;
+      if (choice === "completion") return { unit: "completion" };
+      if (choice === "week" || choice === "month")
+        return { unit: choice, every: 1 };
+      return { unit: unit.value as Unit, every: Number(every.value) };
+    },
+  };
+}
 type Form = {
   old?: Plan | Moment;
   occ?: Occurrence;
@@ -157,6 +222,11 @@ export function form(
       ? current(plan, prior)
       : undefined);
   const keep = check(root, t("keep"), old?.kind === "event" && old.keep);
+  const again = occ ? askRepeat(root, t, occ.repeat) : null;
+  function showQuestion() {
+    if (again) again.panel.hidden = keep.checked && !keep.parentElement!.hidden;
+  }
+  keep.onchange = showQuestion;
   const render = () => {
     const selected = planned(state);
     chips(people, who, selected, (v) => {
@@ -178,6 +248,7 @@ export function form(
       : t("noPeople");
     keep.parentElement!.hidden =
       !target || !target.pending.some((id) => !selected.includes(id));
+    showQuestion();
   };
   render();
   const extra = isEvent ? root : section(root, t("more"));
@@ -208,9 +279,16 @@ export function form(
   const note = memo(extra, t(isEvent ? "note" : "description"), entry.note);
   let planFields = () => ({});
   if (entry.kind === "plan") {
+    const projected = current(entry, events(db));
+    const priority = select(
+      extra,
+      t("priority"),
+      priorities.map((key) => [key, t(key)]),
+      entry.priority ?? "nice",
+    );
     const place = input(extra, t("place"), entry.place),
       time = input(extra, t("time"), entry.time),
-      wish = input(extra, t("wish"), entry.wish, "date");
+      wish = input(extra, t("wish"), projected.due, "date");
     const unit = select(
       extra,
       t("repeat"),
@@ -221,12 +299,12 @@ export function form(
         ["week", t("week")],
         ["month", t("month")],
       ],
-      entry.repeat?.unit ?? "",
+      projected.repeat?.unit ?? "",
     );
     const every = input(
       extra,
       t("every"),
-      String(entry.repeat?.every ?? 1),
+      String(projected.repeat?.every ?? 1),
       "number",
     );
     every.max = "999";
@@ -238,17 +316,27 @@ export function form(
     }
     unit.onchange = updateInterval;
     updateInterval();
-    planFields = () => ({
-      place: place.value,
-      time: time.value,
-      wish: wish.value,
-      repeat:
+    planFields = () => {
+      const repeat: Repeat | null =
         unit.value === "completion"
-          ? { unit: "completion" as const }
+          ? { unit: "completion" }
           : unit.value
             ? { unit: unit.value as Unit, every: Number(every.value) }
-            : null,
-    });
+            : null;
+      const update =
+        !!projected.cycle &&
+        (wish.value !== projected.due ||
+          repeat?.unit !== projected.repeat?.unit ||
+          repeat?.every !== projected.repeat?.every);
+      return {
+        priority: priorities.find((key) => key === priority.value) ?? "nice",
+        ...(update ? { repeatFromCycle: projected.cycle } : {}),
+        place: place.value,
+        time: time.value,
+        wish: update || !projected.cycle ? wish.value : entry.wish,
+        repeat: update || !projected.cycle ? repeat : entry.repeat,
+      };
+    };
   }
   const files = [...entry.files];
   attachments(m, section(extra, t("files") + " (" + files.length + ")"), files);
@@ -286,6 +374,7 @@ export function form(
             JSON.stringify(refreshed.pending) !== JSON.stringify(occ.pending)
           )
             throw Error("stale");
+          if (again) event.nextRepeat = again.read();
           event = complete(refreshed, event, keep.checked);
         }
         if (

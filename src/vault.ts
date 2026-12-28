@@ -6,12 +6,26 @@ import {
   parseYaml,
   stringifyYaml,
 } from "obsidian";
-import { Entry, folders, id } from "./model";
+import { Entry, folders, id, priorities } from "./model";
 import { validDay } from "./calendar";
 const strings = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every((x) => typeof x === "string" && x.length > 0);
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function validRepeat(r: unknown) {
+  return (
+    r === null ||
+    (record(r) &&
+      (r.unit === "completion"
+        ? r.every === undefined
+        : typeof r.every === "number" &&
+          typeof r.unit === "string" &&
+          Number.isSafeInteger(r.every) &&
+          r.every >= 1 &&
+          r.every <= 999 &&
+          ["day", "week", "month"].includes(r.unit)))
+  );
 }
 export function valid(e: unknown): e is Entry {
   if (
@@ -54,6 +68,7 @@ export function valid(e: unknown): e is Entry {
     return false;
   if (e.kind === "event")
     return (
+      (e.nextRepeat === undefined || validRepeat(e.nextRepeat)) &&
       strings(e.people) &&
       e.people.length > 0 &&
       typeof e.at === "string" &&
@@ -76,16 +91,12 @@ export function valid(e: unknown): e is Entry {
     (e.wish === "" || validDay(e.wish)) &&
     typeof e.place === "string" &&
     typeof e.time === "string" &&
-    (e.repeat === null ||
-      (record(e.repeat) &&
-        (e.repeat.unit === "completion"
-          ? e.repeat.every === undefined
-          : typeof e.repeat.every === "number" &&
-            typeof e.repeat.unit === "string" &&
-            Number.isSafeInteger(e.repeat.every) &&
-            e.repeat.every >= 1 &&
-            e.repeat.every <= 999 &&
-            ["day", "week", "month"].includes(e.repeat.unit))))
+    (e.priority === undefined || priorities.some((v) => v === e.priority)) &&
+    (e.repeatFromCycle === undefined ||
+      (typeof e.repeatFromCycle === "number" &&
+        Number.isSafeInteger(e.repeatFromCycle) &&
+        e.repeatFromCycle >= 0)) &&
+    validRepeat(e.repeat)
   );
 }
 export function rootPath(s: string) {

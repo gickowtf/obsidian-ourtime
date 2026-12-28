@@ -11,8 +11,8 @@ Die gemeinsamen Felder sind `schema` (aktuell 1), `kind`, `id`, `title` und `cre
 | People | person | color, birth, avatar, archived |
 | Groups | group | members, archived |
 | Categories | category | archived |
-| Activities | plan | initiator, self, explicit, category, minutes, files, state, place, time, wish, repeat |
-| Journal | event | plan, cycle, people, initiator, category, minutes, files, at, keep, voided |
+| Activities | plan | initiator, self, explicit, category, minutes, files, state, place, time, wish, repeat, priority (optional), repeatFromCycle (optional) |
+| Journal | event | plan, cycle, people, initiator, category, minutes, files, at, keep, voided, nextRepeat (optional) |
 | Attachments | Binärdatei | Originaldaten eines Imports unter einer eigenen ID |
 
 Leere optionale Zeichenketten werden als leerer Text gespeichert, leere Listen als leere Arrays, unbekannte Minuten und fehlende Wiederholungen als null. Profilbilder und Anhänge verwenden Vault-relative Pfade. Lokale Einstellungen wie Sprachwahl und Startansicht liegen im Obsidian-Pluginverzeichnis in data.json.
@@ -34,9 +34,13 @@ Der Plan behält seine Regeln. Bei einem Abschluss wird ausschließlich eine neu
 - Für Kalenderintervalle legt repeat unit als day, week oder month und every als ganze Zahl von 1 bis 999 fest. Ein Wunschdatum bestimmt den ersten Termin der Serie. Danach zählt der Abschluss vor Ort. Am Monatsende wird auf den letzten vorhandenen Tag begrenzt. Es entsteht keine Liste verpasster Termine.
 - Rückgängig setzt voided=true, wodurch Auswertung und Album den Eintrag ignorieren. Die Markdown-Datei bleibt erhalten. Bei einem Teilabschluss wird die offene Auswahl neu berechnet.
 
+- Bei einem vollständigen Abschluss bestimmt das optionale Feld `nextRepeat` im letzten gültigen Journaleintrag den nächsten Rhythmus. Ein explizites null beendet die Serie. Fehlt das Feld, gilt `repeat` aus dem Plan. Ändert man den Rhythmus oder Termin einer bereits laufenden Runde, markiert `repeatFromCycle` am Plan die geänderte Runde. Dann gelten deren Planwerte. Eine Rücknahme ignoriert auch die Auswahl des zurückgenommenen Abschlusses.
+
 ## Lokale Vorschläge
 
-Zuerst greifen Perspektive, Teilnehmer, Kategorie, Status und Zeitbudget. Unbekannte Dauer bleibt möglich. Für die Sortierung zählen die Tage seit Erstellung und der längste Abstand zur letzten passenden gemeinsamen Aktivität unter den vorgesehenen Personen. Beide Werte sind auf 90 Tage begrenzt und mit 0 bis 5 gewichtet. Ein fehlender Journaleintrag verwendet im Vorschlag den oberen Grenzwert. Ein erreichter Wunschtermin zählt 30 zusätzliche Punkte, eine bekannte passende Dauer bei aktivem Budget 5. Die Oberfläche zeigt höchstens drei Vorschläge. Diese internen Werte betreffen nur die Auswahl der Ideen. Ort und Tageszeit stehen als Hinweise an der Idee.
+Zuerst greifen Perspektive, Teilnehmer, Kategorie, Status und Zeitbudget. Unbekannte Dauer bleibt möglich. Die Oberfläche zeigt bis zu drei Vorschläge. Das Alter wird seit Erstellung oder seit dem letzten vollständigen Abschluss berechnet. Für die gemeinsame Zeit zählt die längste Pause unter den noch offenen Personen mit dem eigenen Profil, ersatzweise mit dem teilnehmenden Initiator. Ohne teilnehmendes Bezugsprofil zählen Begegnungen mit einer anderen geplanten Person. Solo-Ideen verwenden nur Einzelaktivitäten.
+
+Für die Wertung gelten maximal 90 Tage pro Faktor. Fehlende Historie zählt wie 90 Tage, eine fehlende Zuordnung wie 0. Die Anzeige nennt die tatsächliche Dauer oder weist auf fehlende Einträge hin. Die Gewichte liegen zwischen 0 und 5. Vorgaben sind 4 für gemeinsame Zeit und 1 für das Alter der Runde. Die Prioritäten `someday`, `nice` (Standard), `heart` und `promised` bringen 0, 5, 15 und 30 Punkte. Ab dem Wunschtermin kommen 30 Punkte hinzu, danach pro Tag ein weiterer bis maximal 60 Terminpunkte.
 
 ## Synchronisation und Fehlerfälle
 

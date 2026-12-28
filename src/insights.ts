@@ -1,4 +1,4 @@
-import { Moment, unique } from "./model";
+import { Moment, unique, planned } from "./model";
 import { Occurrence, ready } from "./activities";
 import { range, date } from "./calendar";
 export type Mode = "any" | "all" | "solo";
@@ -46,36 +46,71 @@ export function trend(rows: Moment[], period: string, start: number) {
   }
   return [...counts].sort(([a], [b]) => a.localeCompare(b));
 }
+const bonus = { someday: 0, nice: 5, heart: 15, promised: 30 };
+export function reasons(
+  o: Occurrence,
+  history: Moment[],
+  today: string,
+  owner = "",
+) {
+  const days = (s: string) =>
+    Math.round((+date(today) - +date(s.slice(0, 10))) / 86400000);
+  const all = planned(o.plan);
+  const anchor =
+    [owner, o.plan.initiator].find((id) => id && all.includes(id)) ?? "";
+  const solo = all.length === 1;
+  const others = o.pending.filter((id) => id !== anchor);
+  // A partial completion may leave just the organizer on the list.
+  const targets = others.length
+    ? others
+    : all.filter((id) => id !== anchor || solo);
+  let person = "",
+    gap: number | null = null;
+  for (const id of targets) {
+    let elapsed: number | null = null;
+    for (const e of history) {
+      if (
+        e.voided ||
+        !e.people.includes(id) ||
+        (solo
+          ? e.people.length !== 1
+          : anchor
+            ? !e.people.includes(anchor)
+            : !all.some((p) => p !== id && e.people.includes(p)))
+      )
+        continue;
+      const n = days(e.at);
+      if (n >= 0 && (elapsed === null || n < elapsed)) elapsed = n;
+    }
+    if (!person || (gap !== null && (elapsed === null || elapsed > gap))) {
+      person = id;
+      gap = elapsed;
+    }
+    if (gap === null) break;
+  }
+  return {
+    person,
+    solo,
+    gap,
+    age: Math.max(0, days(o.opened)),
+    due: o.due ? days(o.due) : null,
+  };
+}
 export function suggest(
   options: Occurrence[],
   history: Moment[],
   today: string,
   budget: number,
   weights: { age: number; gap: number },
-  focus: string[] = [],
+  owner = "",
 ) {
-  const age = (s: string) =>
-    Math.min(
-      90,
-      Math.max(
-        0,
-        Math.round((+date(today) - +date(s.slice(0, 10))) / 86400000),
-      ),
-    );
   const score = (o: Occurrence) => {
-    const gaps = o.pending.map((p) =>
-      history.find(
-        (e) => e.people.includes(p) && focus.every((f) => e.people.includes(f)),
-      ),
-    );
-    const gap = gaps.length
-      ? Math.max(...gaps.map((e) => (e ? age(e.at) : 90)))
-      : 0;
+    const { person, age, gap, due } = reasons(o, history, today, owner);
     return (
-      weights.age * age(o.plan.created) +
-      weights.gap * gap +
-      (o.due && o.due <= today ? 30 : 0) +
-      (budget && o.plan.minutes ? 5 : 0)
+      weights.age * Math.min(90, age) +
+      weights.gap * (person ? Math.min(90, gap ?? 90) : 0) +
+      bonus[o.plan.priority ?? "nice"] +
+      (due !== null && due >= 0 ? 30 + Math.min(30, due) : 0)
     );
   };
   return options

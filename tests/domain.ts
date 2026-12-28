@@ -14,7 +14,14 @@ import {
 } from "../src/model";
 import { current, complete, undo, occurrences, ready } from "../src/activities";
 import { range, next, shift, validDay } from "../src/calendar";
-import { match, summary, suggest, trend, within } from "../src/insights";
+import {
+  match,
+  summary,
+  reasons,
+  suggest,
+  trend,
+  within,
+} from "../src/insights";
 import { decode, encode, rootPath, Store } from "../src/vault";
 import { TestVault } from "./mock.mjs";
 const person = (name: string) => ({
@@ -324,4 +331,96 @@ test("refresh only reads Markdown directly inside the five configured folders", 
   ]);
   assert.deepEqual(store.entries, [plan]);
   assert.deepEqual(store.issues, []);
+});
+test("joint gap ignores other pairs, future and undone events", () => {
+  const today = "2028-02-19";
+  const shared = current(
+    {
+      ...plan,
+      created: "2028-02-01T12:00:00",
+      self: true,
+      priority: "heart",
+      wish: "2028-02-17",
+    },
+    [],
+  );
+  const logs = [
+    journal("2028-02-18T10:00", [b, c]),
+    journal("2028-02-16T10:00", [a, c]),
+    journal("2028-02-13T10:00", [a, b]),
+    undo(journal("2028-02-17T10:00", [a, b])),
+    journal("2028-02-28T10:00", [a, b]),
+  ];
+  assert.deepEqual(reasons(shared, logs, today, a), {
+    age: 18,
+    due: 2,
+    gap: 6,
+    solo: false,
+    person: b,
+  });
+  assert.equal(reasons(shared, [], today, a).gap, null);
+  assert.equal(
+    reasons(current({ ...plan, explicit: [b] }, []), logs, today, a).gap,
+    null,
+  );
+  assert.equal(reasons(once, logs, today, a).gap, 1);
+});
+test("priority and date influence tied ideas, joint time carries most weight", () => {
+  const base = {
+    ...plan,
+    created: "2028-02-10T12:00:00",
+    self: true,
+    explicit: [b],
+  };
+  const high = current({ ...base, priority: "promised" }, []);
+  const due = current({ ...base, wish: "2028-02-17" }, []);
+  const low = current({ ...base, priority: "someday" }, []);
+  const longest = current({ ...base, explicit: [c], priority: "someday" }, []);
+  const logs = [
+    journal("2028-02-18T10:00", [b, a]),
+    journal("2028-02-01T10:00", [a, c]),
+  ];
+  assert.deepEqual(
+    suggest([high, low, longest, due], logs, "2028-02-19", 0, defaults, a),
+    [longest, due, high, low],
+  );
+});
+test("completion selects the next interval and undo restores the prior choice", () => {
+  const first = complete(
+    once,
+    { ...moment, nextRepeat: { unit: "week", every: 1 } },
+    false,
+  );
+  assert.deepEqual(decode(encode(first)), first);
+  const o = current(plan, [first]);
+  assert.equal(o.due, "2028-02-07");
+  assert.equal(o.opened, "2028-01-31");
+  assert.equal(ready(o, "2028-02-06"), false);
+  const last = complete(
+    o,
+    { ...journal("2028-02-07T09:00", [b, c], plan, 1), nextRepeat: null },
+    false,
+  );
+  assert.ok(current(plan, [first, last]).done);
+  assert.deepEqual(current(plan, [first, undo(last)]), o);
+  const edited = current(
+    { ...plan, repeatFromCycle: 1, repeat: { unit: "completion" } },
+    [first],
+  );
+  assert.equal(edited.due, "");
+  assert.equal(edited.repeat?.unit, "completion");
+});
+test("partial does not schedule another round or accept malformed intervals", () => {
+  assert.equal(
+    complete(once, { ...partial, nextRepeat: { unit: "completion" } }, true)
+      .nextRepeat,
+    undefined,
+  );
+  assert.throws(() =>
+    encode({ ...moment, nextRepeat: { unit: "day", every: 0 } }),
+  );
+  assert.deepEqual(decode(encode({ ...plan, priority: "heart" })), {
+    ...plan,
+    priority: "heart",
+  });
 });
