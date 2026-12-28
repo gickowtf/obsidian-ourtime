@@ -1,0 +1,9 @@
+node_modules/
+.DS_Store
+.ourtime-tests.cjs
+
+# Local build and user configuration
+/main.js
+/data.json
+/.obsidian/
+/ourTime/
