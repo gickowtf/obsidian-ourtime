@@ -99,14 +99,22 @@ try {
       window.modernSettings = true;
       prefs.refresh();
       const before = prefs.items.map((i) => i.name);
+      const photoKeys = prefs.items
+        .find((i) => i.heading === "Fotos & Erinnerungen")
+        .items.map((i) => i.control.key);
       await prefs.setControlValue("start", "0");
       const sunday = plugin.cfg.start;
       await prefs.setControlValue("start", "1");
       await prefs.setControlValue("lang", "en");
       const after = prefs.items.map((i) => i.name);
       await prefs.setControlValue("lang", "de");
-      return { legacy, before, after, sunday };
+      return { legacy, before, after, sunday, photoKeys };
     });
+    assert.deepEqual(preferences.photoKeys, [
+      "jpegQuality",
+      "fullResolution",
+      "keepOriginal",
+    ]);
     assert.ok(preferences.legacy > 0);
     assert.ok(preferences.before.includes("Sprache"));
     assert.ok(preferences.after.includes("Language"));
@@ -324,6 +332,15 @@ try {
     console.log(
       "PASS partial completion, spontaneous entry, English UI, no uncaught browser errors",
     );
+    await page.evaluate(() => {
+      window.jpegCalls = [];
+      const encode = HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob = function (callback, mime, quality) {
+        if (mime === "image/jpeg")
+          window.jpegCalls.push([quality, this.width, this.height]);
+        return encode.call(this, callback, mime, quality);
+      };
+    });
     const photo = readFileSync("tests/colors.heic");
     // Confirm display really works, including the stride and colour channels.
     const pictureCheck = async (locator, w = 160, h = 96) => {
@@ -356,6 +373,19 @@ try {
       buffer: photo,
     });
     await pictureCheck(modal().locator("img"));
+    assert.deepEqual(
+      await page.evaluate(() => window.jpegCalls.at(-1)),
+      [1, 160, 96],
+    );
+    assert.equal(
+      await page.evaluate(
+        () =>
+          plugin.app.vault
+            .getFiles()
+            .filter((f) => /heic|heif/i.test(f.extension)).length,
+      ),
+      0,
+    );
     await save("Save");
     const beach = page.locator(".ot-card").filter({ hasText: "Beach" });
     await pictureCheck(beach.locator("img"));
@@ -518,6 +548,82 @@ try {
           " at 320, 390 and 1160 px",
       );
     }
+    await tab("Settings");
+    assert.equal(await page.getByLabel("JPEG quality").inputValue(), "100");
+    await page.getByLabel("JPEG quality").selectOption("70");
+    await page.getByLabel("Keep original resolution").uncheck();
+    await page.getByLabel("Also save the HEIC").check();
+    await click("Save");
+    await page.waitForFunction(() => plugin.app.config.jpegQuality === 70);
+    assert.deepEqual(
+      await page.evaluate(() => [
+        plugin.prefs.getControlValue("jpegQuality"),
+        plugin.app.config.fullResolution,
+        plugin.app.config.keepOriginal,
+      ]),
+      ["70", false, true],
+    );
+    await click("Log moment");
+    await modal().locator("details summary").last().click();
+    await modal()
+      .locator("input[type=file]")
+      .setInputFiles({
+        name: "reduced.HEIF",
+        mimeType: "image/heif",
+        buffer: readFileSync("tests/portrait.heic"),
+      });
+    await pictureCheck(modal().locator("img"), 1536, 2048);
+    assert.deepEqual(
+      await page.evaluate(() => window.jpegCalls.at(-1)),
+      [0.7, 1536, 2048],
+    );
+    await click("Cancel", "article");
+    const result = await page.evaluate(
+      async (data) => {
+        const vault = plugin.app.vault;
+        const before = vault.getFiles().length;
+        const original = new File([new Uint8Array(data)], "sample.HEIC", {
+          type: "image/heic",
+        });
+        const jpg = await plugin.store.attach(original);
+        const path = jpg.replace(/\.jpg$/, ".heic");
+        const bytes = [...new Uint8Array(vault.getFileByPath(path).raw)];
+        const imports = vault.getFiles().length - before;
+        const settings = plugin.prefs;
+        for (const q of [80, 90, 95, 100]) {
+          await settings.setControlValue("jpegQuality", String(q));
+          await plugin.store.fromVault(path);
+        }
+        const copies = vault.getFiles().length - before - imports;
+        const jpegFile = vault.getFileByPath(jpg);
+        const direct = await plugin.store.attach(
+          new File([jpegFile.raw], "image.jpg", { type: "image/jpeg" }),
+        );
+        const same = new Uint8Array(vault.getFileByPath(direct).raw);
+        const source = new Uint8Array(jpegFile.raw);
+        return {
+          imports,
+          bytes,
+          copies,
+          calls: window.jpegCalls.slice(-5),
+          sameJpeg:
+            same.length === source.length &&
+            source.every((v, i) => v === same[i]),
+        };
+      },
+      [...photo],
+    );
+    assert.equal(result.imports, 2);
+    assert.deepEqual(result.bytes, [...photo]);
+    assert.equal(result.copies, 4);
+    assert.deepEqual(
+      result.calls,
+      [0.7, 0.8, 0.9, 0.95, 1].map((n) => [n, 160, 96]),
+    );
+    assert.ok(result.sameJpeg);
+    console.log(
+      "PASS all JPEG qualities, 2048 px limit, no upscaling, original pair, vault reuse and unchanged JPEG",
+    );
     assert.deepEqual(errors, []);
   } catch (e) {
     console.log(

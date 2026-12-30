@@ -35,10 +35,15 @@ export default class OurTime extends Plugin {
     for (const b of this.boards) b.draw();
   }
   createStore() {
-    return new Store(this.app.vault, this.cfg.root, () => {
-      this.redraw();
-      this.prefs?.refresh();
-    });
+    return new Store(
+      this.app.vault,
+      this.cfg.root,
+      () => {
+        this.redraw();
+        this.prefs?.refresh();
+      },
+      () => this.cfg,
+    );
   }
   async onload() {
     this.cfg = readOptions(await this.loadData());

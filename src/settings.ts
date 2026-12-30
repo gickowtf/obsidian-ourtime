@@ -5,7 +5,14 @@ import {
   type SettingDefinitionItem,
 } from "obsidian";
 import type OurTime from "./main";
-import { tabs, Page, defaults, readOptions } from "./locale";
+import {
+  tabs,
+  Page,
+  defaults,
+  readOptions,
+  jpegQualities,
+  type Translate,
+} from "./locale";
 import { rootPath } from "./vault";
 import { active, Person, base, idea, journal } from "./model";
 import { day, stamp, shift } from "./calendar";
@@ -22,6 +29,12 @@ import {
   confirm,
   sub,
 } from "./ui";
+function qualityOptions(t: Translate): Options {
+  return jpegQualities.map((n) => [
+    String(n),
+    n + " % · " + t(`quality${n}` as const),
+  ]);
+}
 export class Preferences extends PluginSettingTab {
   constructor(public p: OurTime) {
     super(p.app, p);
@@ -109,6 +122,31 @@ export class Preferences extends PluginSettingTab {
       { name: t("recommend"), control: { type: "toggle", key: "recommend" } },
       dropdown(t("age"), "age", weights),
       dropdown(t("gap"), "gap", weights),
+      {
+        type: "group",
+        heading: t("photoSettings"),
+        items: [
+          {
+            name: t("jpegQuality"),
+            desc: t("qualityHelp"),
+            control: {
+              type: "dropdown",
+              key: "jpegQuality",
+              options: Object.fromEntries(qualityOptions(t)),
+            },
+          },
+          {
+            name: t("fullResolution"),
+            desc: t("resolutionHelp"),
+            control: { type: "toggle", key: "fullResolution" },
+          },
+          {
+            name: t("keepOriginal"),
+            desc: t("originalHelp"),
+            control: { type: "toggle", key: "keepOriginal" },
+          },
+        ],
+      },
       { name: t("newCat"), action: () => profile(p, "category") },
     ];
     for (const cat of p.db)
@@ -191,6 +229,18 @@ export function settings(p: OurTime, root: HTMLElement, after?: () => void) {
   ]);
   const age = select(root, t("age"), weights, String(c.age)),
     gap = select(root, t("gap"), weights, String(c.gap));
+  heading(root, t("photoSettings"));
+  const quality = select(
+    root,
+    t("jpegQuality"),
+    qualityOptions(t),
+    String(c.jpegQuality),
+  );
+  sub(root, t("qualityHelp"));
+  const fullResolution = check(root, t("fullResolution"), c.fullResolution);
+  sub(root, t("resolutionHelp"));
+  const keepOriginal = check(root, t("keepOriginal"), c.keepOriginal);
+  sub(root, t("originalHelp"));
   btn(
     root,
     t("save"),
@@ -213,6 +263,9 @@ export function settings(p: OurTime, root: HTMLElement, after?: () => void) {
         recommend: recommend.checked,
         age: +age.value,
         gap: +gap.value,
+        jpegQuality: Number(quality.value),
+        fullResolution: fullResolution.checked,
+        keepOriginal: keepOriginal.checked,
       });
       after?.();
       new Notice(p.t("added"));

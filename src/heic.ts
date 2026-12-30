@@ -58,7 +58,10 @@ async function pixels(data: ArrayBuffer) {
     if (decoder.decoder) lib.heif_context_free(decoder.decoder);
   }
 }
-export async function toJpeg(data: ArrayBuffer): Promise<ArrayBuffer> {
+export async function toJpeg(
+  data: ArrayBuffer,
+  options: { jpegQuality: number; fullResolution: boolean },
+): Promise<ArrayBuffer> {
   const canvas = createEl("canvas");
   let bitmap: ImageBitmap | undefined;
   try {
@@ -76,17 +79,37 @@ export async function toJpeg(data: ArrayBuffer): Promise<ArrayBuffer> {
     }
     const image = bitmap ?? (await pixels(data));
     checkSize(image.width, image.height);
-    canvas.width = image.width;
-    canvas.height = image.height;
+    const scale = options.fullResolution
+      ? 1
+      : Math.min(1, 2048 / Math.max(image.width, image.height));
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
     const ctx = canvas.getContext("2d");
     if (!ctx) throw Error("heicError");
-    if (image instanceof ImageData) ctx.putImageData(image, 0, 0);
-    else ctx.drawImage(image, 0, 0);
+    ctx.imageSmoothingQuality = "high";
+    if (!(image instanceof ImageData)) {
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+    } else if (scale === 1) {
+      ctx.putImageData(image, 0, 0);
+    } else {
+      // putImageData ignores transforms. Draw the decoded pixels once at the target size.
+      const source = createEl("canvas");
+      try {
+        source.width = image.width;
+        source.height = image.height;
+        const pixelsContext = source.getContext("2d");
+        if (!pixelsContext) throw Error("heicError");
+        pixelsContext.putImageData(image, 0, 0);
+        ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      } finally {
+        source.width = source.height = 0;
+      }
+    }
     ctx.globalCompositeOperation = "destination-over";
     ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, image.width, image.height);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, "image/jpeg", 0.92),
+      canvas.toBlob(resolve, "image/jpeg", options.jpegQuality / 100),
     );
     if (!blob?.size || blob.type !== "image/jpeg") throw Error("heicError");
     return await blob.arrayBuffer();

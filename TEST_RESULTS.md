@@ -1,4 +1,11 @@
-# Prüfbericht für ourTime 0.1.4
+# Prüfbericht für ourTime 0.1.5
+
+## 0.1.5 · 30. Dezember 2026
+
+- Alle 39 automatisierten Tests bestanden. Vorhandene Installationen erhalten die neuen Standardwerte. Ungültige Qualitätsstufen oder Schalterwerte führen zu einem Rückgriff auf diese Vorgaben.
+- Der Offline-Test in Chromium mit simuliertem Obsidian-Host prüfte alle fünf Qualitätsstufen am JPEG-Encoder und beide Einstellungsoberflächen. Ein Bild mit 3.024 × 4.032 Pixeln behielt seine Auflösung bei und wurde bei aktivierter Begrenzung auf 1.536 × 2.048 Pixel verkleinert. Das kleine Testbild wurde nicht vergrößert.
+- Die zusätzliche HEIC-Kopie und ein direkt importiertes JPEG stimmten bytegenau mit ihren Quellen überein. Bei der Konvertierung aus dem Vault entstand jeweils nur ein JPEG.
+- TypeScript, Build und ESLint bestanden. Zwei lokale Builds erzeugten bytegleiche Plugin-Dateien. Die Tests umfassen keinen realen Mac, kein iPhone und keine produktive Synchronisation.
 
 ## 0.1.4 · 28. Dezember 2026
 

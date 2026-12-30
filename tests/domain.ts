@@ -424,3 +424,22 @@ test("partial does not schedule another round or accept malformed intervals", ()
     priority: "heart",
   });
 });
+test("existing installs use full resolution, 100% quality and no extra original", () => {
+  const cfg = readOptions({ lang: "en", gap: 2 });
+  assert.equal(cfg.jpegQuality, 100);
+  assert.equal(cfg.fullResolution, true);
+  assert.equal(cfg.keepOriginal, false);
+  assert.equal(cfg.gap, 2);
+});
+test("photo preferences only accept supported quality levels and booleans", () => {
+  for (const jpegQuality of [70, 80, 90, 95, 100]) {
+    const opts = { jpegQuality, fullResolution: false, keepOriginal: true };
+    assert.deepEqual(readOptions(opts), { ...defaults, ...opts });
+  }
+  for (const jpegQuality of [0, 92, 101, "70", null, {}, false]) {
+    assert.deepEqual(
+      readOptions({ jpegQuality, fullResolution: "false", keepOriginal: 1 }),
+      defaults,
+    );
+  }
+});

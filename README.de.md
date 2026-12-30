@@ -24,15 +24,23 @@ Bei „Für fehlende Personen offen lassen“ startet die nächste Runde erst, w
 
 Das Album zeigt das erste Foto vollständig im ursprünglichen Seitenverhältnis. Weitere Bilder werden als vollständige Miniaturen angezeigt. Ein Klick öffnet die Datei.
 
-## Update auf 0.1.4
+## Update auf 0.1.5
 
 Deaktiviere ourTime vor dem Austausch. Öffne den vorhandenen Ordner `.obsidian/plugins/ourtime/` und ersetze dort nur `main.js`, `manifest.json` und `styles.css` durch den neuen Build. Behalte deine vorhandene `data.json` und den Datenordner im Vault. Aktiviere das Plugin erneut. Das Datenschema bleibt bei Version 1. Aktualisiere alle Geräte und gegebenenfalls die Home-Assistant-Integration auf 0.1.1, bevor du beim Abschluss eine Wiederholung änderst. Ältere Versionen verwenden weiterhin das ursprüngliche Intervall der Idee.
 
 ### Fotos vom iPhone
 
+Unter **Einstellungen → Fotos & Erinnerungen** steuerst du die Umwandlung von HEIC und HEIF. Änderungen wirken nur auf künftige Konvertierungen. Vorhandene Fotos sowie direkte Importe von JPEG, PNG und anderen unterstützten Formaten bleiben unverändert.
+
+- **JPEG-Qualität** bietet 70, 80, 90, 95 und 100 %. Die Voreinstellung ist 100 %. Auch bei maximaler Qualität komprimiert JPEG verlustbehaftet und die Dateien können deutlich größer ausfallen als bisher.
+- **Originalauflösung beibehalten** ist anfangs aktiv. Schaltest du die Option aus, begrenzt ourTime die längere Seite der JPEG-Kopie auf 2.048 Pixel. Das Seitenverhältnis bleibt erhalten, kleinere Bilder werden nicht vergrößert.
+- **HEIC- oder HEIF-Original zusätzlich im Vault speichern** ist anfangs aus. Aktivierst du die Option, speichert ourTime beim Dateiimport das unveränderte Original neben der JPEG-Kopie in `Attachments`. Beide haben denselben Basisnamen. Nur die JPEG-Kopie erscheint im Album. Beim Auswählen über „Aus dem Vault“ bleibt das Original an seinem bisherigen Ort. Die Originaldatei kann Standortdaten enthalten und wird bei der Synchronisierung des Ordners mit übertragen.
+
+### Import und bestehende Bilder
+
 - Wähle HEIC oder HEIF direkt über „Datei importieren“ oder „Aus dem Vault“. Die App speichert das Hauptbild als lokale JPEG-Kopie. Das gilt auch für Profilbilder und Ideen. Die ursprüngliche Datei bleibt an ihrem bisherigen Ort.
 - Bestehendes Bild aus 0.1.0 reparieren – öffne im Album oder Verlauf den Titel, klappe „Fotos und Dateien“ auf, wähle „Als JPEG übernehmen“ und speichere. Bei Ideen befindet sich der Abschnitt unter „Weitere Angaben“. Bei Profilen findest du die Funktion unter „Profilbild“. Pro Eintrag wird nur dessen Verweis geändert. Das JPEG kannst du danach in anderen Einträgen über „Aus dem Vault“ auswählen.
-- Die JPEG-Kopie übernimmt die Bildabmessungen bei einer Qualitätseinstellung von 92 %. Live-Photo-Bewegung, zusätzliche Bilddaten, Transparenz, HDR und EXIF-Metadaten bleiben dabei nicht vollständig erhalten. Bewahre das Original auf. Importierte Dateien verbleiben auch bei Abbruch im Vault.
+- Die JPEG-Kopie behält standardmäßig die Bildabmessungen bei. Live-Photo-Bewegung, zusätzliche Bilddaten, Transparenz, HDR und EXIF-Metadaten bleiben dabei nicht vollständig erhalten. Bewahre das Original auf. Importierte Dateien verbleiben auch bei Abbruch im Vault.
 - Eingabegrenzen für HEIC sind 64 MiB, 55 Millionen Pixel und 16.384 Pixel pro Seite. Je nach Speicher und WebView können kleinere Grenzen gelten. Wenn ein Bild nicht gelesen werden kann, exportiere es als JPEG und wähle diese Datei aus.
 - Die Konvertierung ist auf den ourTime-Import begrenzt. Sie verändert weder andere Notizen noch die systemweite Dateibehandlung.
 

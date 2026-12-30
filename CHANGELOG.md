@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 0.1.5 · 30. Dezember 2026
+
+- Unter „Fotos & Erinnerungen“ lässt sich die JPEG-Qualität für HEIC und HEIF wählen. Der Standard steigt von 92 auf 100 %.
+- Die volle Auflösung bleibt voreingestellt. Optional lässt sich die längere Seite auf 2.048 Pixel begrenzen.
+- Beim Import kann das unveränderte Original zusätzlich im Vault gespeichert werden. Diese Option ist standardmäßig ausgeschaltet.
+- Vorhandene Bilder, das Markdown-Format und die Home-Assistant-Integration bleiben unverändert.
+
 ## 0.1.4 · 28. Dezember 2026
 
 - Vier Prioritäten und kurze Begründungen zeigen, warum eine Idee heute vorgeschlagen wird.

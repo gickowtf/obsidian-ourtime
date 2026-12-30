@@ -282,7 +282,9 @@ export function attachments(
   const warn = (e: unknown) => {
     const code = e instanceof Error ? e.message : "";
     new Notice(
-      ["heicError", "photoSize", "format", "missing"].includes(code)
+      ["heicError", "originalSaved", "photoSize", "format", "missing"].includes(
+        code,
+      )
         ? t(code as Key)
         : t("error") + " · " + String(e),
     );

@@ -1,3 +1,4 @@
+import { photoDefaults } from "./locale";
 import { heicFile, heicPath, toJpeg } from "./heic";
 import {
   Vault,
@@ -138,6 +139,8 @@ export class Store {
     public vault: Vault,
     public root: string,
     public notify: () => void,
+    private readonly photoOptions: () => typeof photoDefaults = () =>
+      photoDefaults,
   ) {}
   async refresh(force = false) {
     const revision = ++this.revision;
@@ -200,7 +203,22 @@ export class Store {
     const ext = f.name.split(".").pop()?.toLowerCase();
     if (heicFile(f)) {
       if (f.size > 64 * 1024 * 1024) throw Error("photoSize");
-      return this.writeAttachment("jpg", await toJpeg(await f.arrayBuffer()));
+      const options = this.photoOptions();
+      const raw = await f.arrayBuffer();
+      const jpeg = await toJpeg(raw, options);
+      if (!options.keepOriginal) return this.writeAttachment("jpg", jpeg);
+      const stem = id();
+      const originalExt =
+        ext === "heif" ||
+        (ext !== "heic" && f.type.toLowerCase().startsWith("image/heif"))
+          ? "heif"
+          : "heic";
+      await this.writeAttachment(originalExt, raw, stem);
+      try {
+        return await this.writeAttachment("jpg", jpeg, stem);
+      } catch {
+        throw Error("originalSaved");
+      }
     }
     if (
       !ext ||
@@ -216,13 +234,13 @@ export class Store {
     if (file.stat.size > 64 * 1024 * 1024) throw Error("photoSize");
     return this.writeAttachment(
       "jpg",
-      await toJpeg(await this.vault.readBinary(file)),
+      await toJpeg(await this.vault.readBinary(file), this.photoOptions()),
     );
   }
-  private async writeAttachment(ext: string, bytes: ArrayBuffer) {
+  private async writeAttachment(ext: string, bytes: ArrayBuffer, stem = id()) {
     const dir = this.root + "/Attachments";
     await this.ensure(dir);
-    return (await this.vault.createBinary(dir + "/" + id() + "." + ext, bytes))
+    return (await this.vault.createBinary(dir + "/" + stem + "." + ext, bytes))
       .path;
   }
   private writing = false;

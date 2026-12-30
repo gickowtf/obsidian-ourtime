@@ -1,10 +1,10 @@
-name: Publish ourTime for Obsidian 0.1.4
+name: Publish ourTime for Obsidian 0.1.5
 
 on:
   push:
     branches: [main]
     paths:
-      - .github/workflows/release-0.1.4.yml
+      - .github/workflows/release-0.1.5.yml
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
   artifact-metadata: write
 
 concurrency:
-  group: release-0.1.4
+  group: release-0.1.5
   cancel-in-progress: false
 
 jobs:
@@ -30,12 +30,12 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - name: Check and build 0.1.4
+      - name: Check and build 0.1.5
         shell: bash
         run: |
           set -euo pipefail
-          test "$(node -p "require('./manifest.json').version")" = "0.1.4"
-          test "$(node -p "require('./package.json').version")" = "0.1.4"
+          test "$(node -p "require('./manifest.json').version")" = "0.1.5"
+          test "$(node -p "require('./package.json').version")" = "0.1.5"
           npm ci
           npm test
           npm run build
@@ -55,22 +55,24 @@ jobs:
         run: |
           set -euo pipefail
           cat > "$RUNNER_TEMP/release.md" <<'NOTES'
-          Update Obsidian to ourTime 0.1.4 and the Home Assistant integration to 0.1.1 before changing schedules at completion. Existing notes and saved weights are preserved.
+          Open **Settings → Photos & memories** to adjust future HEIC and HEIF imports.
 
-          - Set one of four priorities. Suggestions show how long the idea has been open, the last shared moment and the preferred date.
-          - Give more weight to time since you last did something together. Activities with other people no longer reset that gap.
-          - Choose the next date when you finish a round. Partial completions keep the current round open.
+          - JPEG quality now defaults to 100%. Choose 70, 80, 90, 95 or 100%. JPEG remains lossy even at maximum quality.
+          - Keep the original resolution by default or limit the long edge to 2,048 pixels.
+          - Optionally save the original alongside its JPEG. This is off by default. Originals may contain location metadata.
+
+          Existing photos are unchanged. No Home Assistant update is needed for these photo settings.
 
           **Manual update** — Disable the plugin, replace `main.js`, `manifest.json` and `styles.css` in `.obsidian/plugins/ourtime/`, then enable it again. Keep your `data.json` and vault data.
 
-          [English guide](https://github.com/gickowtf/obsidian-ourtime/blob/0.1.4/README.md) · [Deutsche Anleitung](https://github.com/gickowtf/obsidian-ourtime/blob/0.1.4/README.de.md) · [Third-party notices](https://github.com/gickowtf/obsidian-ourtime/blob/0.1.4/THIRD_PARTY_NOTICES.txt)
+          [English guide](https://github.com/gickowtf/obsidian-ourtime/blob/0.1.5/README.md) · [Deutsche Anleitung](https://github.com/gickowtf/obsidian-ourtime/blob/0.1.5/README.de.md) · [Third-party notices](https://github.com/gickowtf/obsidian-ourtime/blob/0.1.5/THIRD_PARTY_NOTICES.txt)
           NOTES
-          if ! gh release view 0.1.4 >/dev/null 2>&1; then
-            gh release create 0.1.4 main.js manifest.json styles.css \
-              --target "$GITHUB_SHA" --title "ourTime for Obsidian 0.1.4" \
+          if ! gh release view 0.1.5 >/dev/null 2>&1; then
+            gh release create 0.1.5 main.js manifest.json styles.css \
+              --target "$GITHUB_SHA" --title "ourTime for Obsidian 0.1.5" \
               --notes-file "$RUNNER_TEMP/release.md"
           fi
-          gh release download 0.1.4 --dir "$RUNNER_TEMP/release"
+          gh release download 0.1.5 --dir "$RUNNER_TEMP/release"
           cd "$RUNNER_TEMP/release"
           sha256sum --check "$RUNNER_TEMP/SHA256SUMS"
           test "$(find . -type f | wc -l)" -eq 3

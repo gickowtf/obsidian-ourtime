@@ -22,7 +22,17 @@ On completion, keep the current schedule or choose once, immediately, in one wee
 4. Create a profile in **People**. Alternatively, use **Settings → Create examples in empty folder** to try the sample family. This creates real notes with fictional names.
 5. Open **New idea**, enter a title and select the people you have in mind. You can also save just the title and decide who will join later.
 
-When updating, disable the plugin and replace only those three files. Keep `data.json` and your journal folder. Upgrade all devices to 0.1.4 and, if connected, Home Assistant integration to 0.1.1 before changing repeats on completion. Older versions use the original schedule.
+When updating, disable the plugin and replace only those three files. Keep `data.json` and your journal folder. Upgrade all devices to 0.1.4 or newer and, if connected, Home Assistant integration to 0.1.1 before changing repeats on completion. Older versions use the original schedule.
+
+## Photo import
+
+Open **Settings → Photos & memories** to configure future HEIC and HEIF conversions. Existing photos and direct imports of JPEG, PNG and other supported formats stay unchanged.
+
+- **JPEG quality** offers 70, 80, 90, 95 and 100%. The default is 100%. Even at maximum quality JPEG is lossy and files can be larger.
+- **Keep original resolution** is on by default. Turn it off to limit the longer side to 2,048 pixels. Smaller images keep their dimensions.
+- **Also save the HEIC or HEIF original in the vault** is off by default. When enabled, file imports save the original bytes next to the JPEG under the same base name in `Attachments`. Only the JPEG appears in the album. Choosing an existing vault file leaves its original in place. Originals may contain location metadata and sync along with the vault.
+
+Imported files remain in the vault if you cancel the form.
 
 ## A round of chess
 

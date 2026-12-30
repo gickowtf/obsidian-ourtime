@@ -1,4 +1,32 @@
 const words = {
+  photoSettings: ["Fotos & Erinnerungen", "Photos & memories"],
+  jpegQuality: ["JPEG-Qualität", "JPEG quality"],
+  qualityHelp: [
+    "Gilt für neue HEIC- und HEIF-Konvertierungen. Auch bei 100 % bleibt JPEG verlustbehaftet.",
+    "Applies to new HEIC and HEIF conversions. JPEG is still lossy at 100%.",
+  ],
+  fullResolution: ["Originalauflösung beibehalten", "Keep original resolution"],
+  resolutionHelp: [
+    "Wenn du diese Option ausschaltest, hat die längere Seite höchstens 2.048 Pixel.",
+    "When off, the longer edge is limited to 2,048 pixels.",
+  ],
+  keepOriginal: [
+    "HEIC- oder HEIF-Original zusätzlich im Vault speichern",
+    "Also save the HEIC or HEIF original in the vault",
+  ],
+  originalHelp: [
+    "Nur beim Dateiimport. Das Original kann Standortdaten enthalten und wird mit dem Vault synchronisiert. Vorhandene Vault-Dateien bleiben an ihrem Ort.",
+    "Only for file imports. Originals can contain location data and sync with the vault. Files already in the vault stay in place.",
+  ],
+  quality70: ["Speicherplatz sparen", "Save space"],
+  quality80: ["Kompakt", "Compact"],
+  quality90: ["Ausgewogen", "Balanced"],
+  quality95: ["Sehr hohe Qualität", "Very high quality"],
+  quality100: ["Maximale Qualität", "Maximum quality"],
+  originalSaved: [
+    "Das Original wurde gespeichert, die JPEG-Kopie konnte nicht gespeichert werden.",
+    "The original was saved, but the JPEG copy could not be saved.",
+  ],
   priority: ["Priorität", "Priority"],
   someday: ["💭 Irgendwann", "💭 Someday"],
   nice: ["🙂 Wäre schön", "🙂 Would be nice"],
@@ -274,7 +302,14 @@ export const tabs = [
   "settings",
 ] as const;
 export type Page = (typeof tabs)[number];
+export const jpegQualities = [70, 80, 90, 95, 100] as const;
+export const photoDefaults = {
+  jpegQuality: 100,
+  fullResolution: true,
+  keepOriginal: false,
+};
 export const defaults = {
+  ...photoDefaults,
   root: "ourTime",
   lang: "de",
   home: "today" as Page,
@@ -308,6 +343,12 @@ export function readOptions(value: unknown): typeof defaults {
       case "initiator":
         if (typeof v === "string") cfg[k] = v;
         break;
+      case "jpegQuality":
+        if (typeof v === "number" && jpegQualities.some((n) => n === v))
+          cfg.jpegQuality = v;
+        break;
+      case "fullResolution":
+      case "keepOriginal":
       case "self":
       case "recommend":
         if (typeof v === "boolean") cfg[k] = v;
